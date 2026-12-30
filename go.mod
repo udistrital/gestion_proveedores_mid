@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/beego/beego/v2 v2.3.10
-	github.com/udistrital/utils_oas/v2 v2.0.2
+	github.com/udistrital/utils_oas/v2 v2.0.5
 	gopkg.in/yaml.v3 v3.0.1
 )
 
