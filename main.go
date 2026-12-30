@@ -24,10 +24,8 @@ import (
 )
 
 func main() {
-	if definidas, err := config.CargarDotEnv(".env"); err != nil {
+	if _, err := config.CargarDotEnv(".env"); err != nil {
 		log.Printf("config: no se pudo cargar .env: %v", err)
-	} else if definidas > 0 {
-		log.Printf("config: .env cargado (%d variables)", definidas)
 	}
 
 	// Beego lee conf/app.conf durante la inicialización del paquete, antes de
@@ -55,12 +53,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("resolviendo los catálogos del dominio 1: %v", err)
 	}
-	log.Printf(
-		"catálogos: P_NATURAL=%s, P_JURIDICA=%s, NIT=%s",
-		ids.TipoContribuyenteNatural,
-		ids.TipoContribuyenteJuridica,
-		ids.TipoDocumentoNIT,
-	)
 
 	catalogos := services.NewCatalogosService(
 		clients.HTTPClient{},
@@ -72,13 +64,8 @@ func main() {
 		log.Fatalf("resolviendo overrides de info_complementaria: %v", err)
 	}
 	catalogos.InfoComplementariaOverrides = overridesInfoComplementaria
-	if len(overridesInfoComplementaria) > 0 {
-		log.Printf("info_complementaria: %d overrides por entorno", len(overridesInfoComplementaria))
-	}
 	if err := catalogos.PrecargarInfoComplementaria(context.Background()); err != nil {
 		log.Printf("info_complementaria: no se pudo precargar: %v", err)
-	} else {
-		log.Printf("info_complementaria: catálogo precargado")
 	}
 	parametros := services.NewParametrosService(
 		clients.HTTPClient{},
@@ -175,14 +162,10 @@ func configurarCORS() {
 		AllowOrigins: config.CORSAllowedOrigins(beego.BConfig.RunMode),
 		AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders: []string{
-			"Origin",
 			"Accept",
-			"Content-Type",
 			"Authorization",
+			"Content-Type",
 			"User-Agent",
-			"X-Requested-With",
-			"X-CSRFToken",
-			"X-XSRF-TOKEN",
 			"X-Amzn-Trace-Id",
 		},
 		ExposeHeaders:    []string{"Content-Length"},
