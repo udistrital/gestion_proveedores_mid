@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/udistrital/agora_mid/config"
+	"github.com/udistrital/gestion_proveedores_mid/config"
 )
 
 type resolverFalloRelacionTest struct {

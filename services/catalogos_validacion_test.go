@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/udistrital/agora_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 func servidorCatalogoPrueba(
@@ -31,27 +31,20 @@ func servidorCatalogoPrueba(
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-
-		if strings.HasPrefix(r.URL.Path, "/v1/tipo_documento/") {
-			id, _ := strconv.Atoi(strings.TrimPrefix(
-				r.URL.Path,
-				"/v1/tipo_documento/",
-			))
-
-			_ = json.NewEncoder(w).Encode(map[string]any{
+		if r.URL.Path == "/lugar" {
+			id, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Query().Get("query"), "Id:"))
+			_ = json.NewEncoder(w).Encode([]map[string]any{{
 				"Id":     id,
 				"Activo": activo,
-			})
+			}})
 			return
 		}
 
-		consulta := strings.TrimPrefix(r.URL.Query().Get("query"), "Id:")
-		id, _ := strconv.Atoi(consulta)
-
-		_ = json.NewEncoder(w).Encode([]map[string]any{{
+		id, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/v1/tipo_documento/"))
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"Id":     id,
 			"Activo": activo,
-		}})
+		})
 	}))
 	t.Cleanup(servidor.Close)
 	return servidor, &llamadas

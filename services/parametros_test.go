@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/udistrital/agora_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 func TestParametroPorIDDevuelveCodigoYEstado(t *testing.T) {

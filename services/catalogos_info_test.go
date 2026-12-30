@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/udistrital/agora_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 func servidorCatalogosInfo(t *testing.T) *httptest.Server {

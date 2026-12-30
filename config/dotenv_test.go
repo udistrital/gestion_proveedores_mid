@@ -8,11 +8,11 @@ import (
 
 func TestCargarDotEnvLeeVariablesSinSobrescribir(t *testing.T) {
 	const (
-		claveExistente = "AGORA_MID_DOTENV_PRUEBA_EXISTENTE"
-		claveNueva     = "AGORA_MID_DOTENV_PRUEBA_NUEVA"
-		claveSimple    = "AGORA_MID_DOTENV_PRUEBA_SIMPLE"
-		claveVacia     = "AGORA_MID_DOTENV_PRUEBA_VACIA"
-		claveHash      = "AGORA_MID_DOTENV_PRUEBA_HASH"
+		claveExistente = "GESTION_PROVEEDORES_MID_DOTENV_PRUEBA_EXISTENTE"
+		claveNueva     = "GESTION_PROVEEDORES_MID_DOTENV_PRUEBA_NUEVA"
+		claveSimple    = "GESTION_PROVEEDORES_MID_DOTENV_PRUEBA_SIMPLE"
+		claveVacia     = "GESTION_PROVEEDORES_MID_DOTENV_PRUEBA_VACIA"
+		claveHash      = "GESTION_PROVEEDORES_MID_DOTENV_PRUEBA_HASH"
 	)
 	limpiarVariables(t, claveNueva, claveSimple, claveVacia, claveHash)
 	t.Setenv(claveExistente, "previo")
@@ -74,7 +74,7 @@ func TestCargarDotEnvRechazaLineaInvalida(t *testing.T) {
 }
 
 func TestCargarDotEnvContinuaTrasLineaInvalida(t *testing.T) {
-	const clave = "AGORA_MID_DOTENV_PRUEBA_TRAS_ERROR"
+	const clave = "GESTION_PROVEEDORES_MID_DOTENV_PRUEBA_TRAS_ERROR"
 	limpiarVariables(t, clave)
 
 	ruta := filepath.Join(t.TempDir(), ".env")
@@ -96,7 +96,7 @@ func TestCargarDotEnvContinuaTrasLineaInvalida(t *testing.T) {
 }
 
 func TestCargarDotEnvSoportaBOMYCRLF(t *testing.T) {
-	const clave = "AGORA_MID_DOTENV_PRUEBA_CRLF"
+	const clave = "GESTION_PROVEEDORES_MID_DOTENV_PRUEBA_CRLF"
 	limpiarVariables(t, clave)
 
 	ruta := filepath.Join(t.TempDir(), ".env")

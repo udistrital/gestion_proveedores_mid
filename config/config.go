@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// Config contiene la configuración de los servicios consumidos por Agora MID.
+// Config contiene la configuración de los servicios consumidos por gestion_proveedores_mid.
 type Config struct {
 	TercerosCRUDURL        string
 	ParametrosCRUDURL      string

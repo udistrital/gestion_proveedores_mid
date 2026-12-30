@@ -8,7 +8,7 @@
 package routers
 
 import (
-	"github.com/udistrital/agora_mid/controllers"
+	"github.com/udistrital/gestion_proveedores_mid/controllers"
 
 	beego "github.com/beego/beego/v2/server/web"
 )

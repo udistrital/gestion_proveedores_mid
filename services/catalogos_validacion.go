@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/udistrital/agora_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 const (

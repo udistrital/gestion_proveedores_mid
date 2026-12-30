@@ -10,7 +10,7 @@ import (
 
 	beego "github.com/beego/beego/v2/server/web"
 
-	"github.com/udistrital/agora_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/models"
 )
 
 // crudDoble monta dos httptest (terceros y proveedores) y los fija en config.

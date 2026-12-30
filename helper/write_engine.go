@@ -7,8 +7,8 @@ import (
 	"net"
 	"strings"
 
-	"github.com/udistrital/agora_mid/config"
-	"github.com/udistrital/agora_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/config"
+	"github.com/udistrital/gestion_proveedores_mid/responses"
 )
 
 // Verbos de escritura reconocidos por el motor. Determinan qué política por

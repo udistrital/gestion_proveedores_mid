@@ -8,7 +8,7 @@ import (
 
 	"github.com/beego/beego/v2/core/logs"
 
-	"github.com/udistrital/agora_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/models"
 )
 
 // errRegistro es un error público de la coordinación del registro. Lleva la

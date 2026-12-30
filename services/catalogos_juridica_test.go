@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/udistrital/agora_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 func servidorCatalogosJuridica(t *testing.T) *httptest.Server {
