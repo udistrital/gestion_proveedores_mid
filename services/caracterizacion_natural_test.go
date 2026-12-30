@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/udistrital/agora_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/models"
 )
 
 type fakeCaracterizacion struct {

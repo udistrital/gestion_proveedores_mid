@@ -1,4 +1,4 @@
-module github.com/udistrital/agora_mid
+module github.com/udistrital/gestion_proveedores_mid
 
 go 1.27
 

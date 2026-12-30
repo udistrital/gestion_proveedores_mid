@@ -9,10 +9,10 @@ import (
 
 	beego "github.com/beego/beego/v2/server/web"
 
-	"github.com/udistrital/agora_mid/controllers"
-	"github.com/udistrital/agora_mid/helper"
-	"github.com/udistrital/agora_mid/models"
-	"github.com/udistrital/agora_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/controllers"
+	"github.com/udistrital/gestion_proveedores_mid/helper"
+	"github.com/udistrital/gestion_proveedores_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/services"
 )
 
 type escritorJuridicoFake struct {

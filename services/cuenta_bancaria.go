@@ -11,9 +11,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/udistrital/agora_mid/helper"
-	"github.com/udistrital/agora_mid/models"
-	"github.com/udistrital/agora_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/helper"
+	"github.com/udistrital/gestion_proveedores_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/responses"
 )
 
 const (

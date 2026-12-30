@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/udistrital/agora_mid/controllers"
-	"github.com/udistrital/agora_mid/models"
-	"github.com/udistrital/agora_mid/responses"
-	"github.com/udistrital/agora_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/controllers"
+	"github.com/udistrital/gestion_proveedores_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/services"
 )
 
 type lectorConsultaFake struct {

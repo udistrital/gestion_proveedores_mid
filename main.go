@@ -15,11 +15,11 @@ import (
 	"github.com/udistrital/utils_oas/v2/customerror"
 	"github.com/udistrital/utils_oas/v2/security"
 
-	"github.com/udistrital/agora_mid/clients"
-	"github.com/udistrital/agora_mid/config"
-	"github.com/udistrital/agora_mid/controllers"
-	_ "github.com/udistrital/agora_mid/routers"
-	"github.com/udistrital/agora_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/config"
+	"github.com/udistrital/gestion_proveedores_mid/controllers"
+	_ "github.com/udistrital/gestion_proveedores_mid/routers"
+	"github.com/udistrital/gestion_proveedores_mid/services"
 )
 
 func main() {

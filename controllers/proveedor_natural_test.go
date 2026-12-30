@@ -12,11 +12,11 @@ import (
 	beego "github.com/beego/beego/v2/server/web"
 	"github.com/udistrital/utils_oas/v2/customerror"
 
-	"github.com/udistrital/agora_mid/controllers"
-	"github.com/udistrital/agora_mid/helper"
-	"github.com/udistrital/agora_mid/models"
-	_ "github.com/udistrital/agora_mid/routers"
-	"github.com/udistrital/agora_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/controllers"
+	"github.com/udistrital/gestion_proveedores_mid/helper"
+	"github.com/udistrital/gestion_proveedores_mid/models"
+	_ "github.com/udistrital/gestion_proveedores_mid/routers"
+	"github.com/udistrital/gestion_proveedores_mid/services"
 )
 
 type escritorFake struct {

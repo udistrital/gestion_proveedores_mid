@@ -13,11 +13,11 @@ import (
 
 	beego "github.com/beego/beego/v2/server/web"
 
-	"github.com/udistrital/agora_mid/clients"
-	"github.com/udistrital/agora_mid/helper"
-	"github.com/udistrital/agora_mid/models"
-	"github.com/udistrital/agora_mid/services"
-	"github.com/udistrital/agora_mid/utils"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/helper"
+	"github.com/udistrital/gestion_proveedores_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 // maxCuerpoTercero limita el tamaño del JSON de entrada del dominio 1.

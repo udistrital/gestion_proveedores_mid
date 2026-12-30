@@ -9,7 +9,7 @@ import (
 	"github.com/beego/beego/v2/core/logs"
 	beego "github.com/beego/beego/v2/server/web"
 
-	"github.com/udistrital/agora_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/responses"
 )
 
 // Response es el formato de respuesta estándar de la OAS que devuelven los

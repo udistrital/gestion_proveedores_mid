@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/udistrital/agora_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/models"
 )
 
 func infoComplementariaPorInfoID(fake *fakeCaracterizacion, infoID int64) map[string]any {

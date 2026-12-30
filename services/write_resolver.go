@@ -8,8 +8,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/udistrital/agora_mid/clients"
-	"github.com/udistrital/agora_mid/config"
+	"github.com/udistrital/gestion_proveedores_mid/clients"
+	"github.com/udistrital/gestion_proveedores_mid/config"
 )
 
 // EntityWriteResolver es un envoltorio fino y reutilizable sobre el cliente HTTP

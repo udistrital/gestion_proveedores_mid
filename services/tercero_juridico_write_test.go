@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/udistrital/agora_mid/helper"
-	"github.com/udistrital/agora_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/helper"
+	"github.com/udistrital/gestion_proveedores_mid/models"
 )
 
 func entradaJuridicaPrueba() models.RegistroTerceroJuridico {

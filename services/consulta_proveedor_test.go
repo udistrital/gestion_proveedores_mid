@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/udistrital/agora_mid/models"
+	"github.com/udistrital/gestion_proveedores_mid/models"
 )
 
 func servicioConsultaPrueba(t *testing.T, crud *crudCuentaFake) ConsultaProveedorService {
