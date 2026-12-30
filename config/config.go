@@ -5,6 +5,8 @@ import (
 	"log"
 	"os"
 	"strings"
+
+	beego "github.com/beego/beego/v2/server/web"
 )
 
 // Config contiene la configuración de los servicios consumidos por gestion_proveedores_mid.
@@ -13,6 +15,14 @@ type Config struct {
 	ParametrosCRUDURL      string
 	GestionPersonasCRUDURL string
 	UbicacionesCRUDURL     string
+}
+
+// Valor lee una clave de conf/app.conf sin espacios alrededor. Las claves de
+// catálogo se llaman igual que la variable de entorno que las alimenta. Si no
+// existe, devuelve una cadena vacía.
+func Valor(clave string) string {
+	valor, _ := beego.AppConfig.String(clave)
+	return strings.TrimSpace(valor)
 }
 
 // Load lee la configuración desde conf/app.conf y expande variables de entorno.

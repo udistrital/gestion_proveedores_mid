@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 )
@@ -54,22 +53,22 @@ type IDsCatalogo struct {
 // variable de entorno correspondiente está definida, se usa su valor sin
 // consultar el catálogo; si no, se consulta el CRUD de terceros.
 //
-// getenv permite inyectar el lector de entorno en las pruebas. Si es nil se usa
-// os.Getenv.
+// leer permite inyectar el lector de configuración en las pruebas. Si es nil se
+// usa Valor.
 func CargarIDsCatalogo(
 	ctx context.Context,
-	getenv func(string) string,
+	leer func(string) string,
 	resolver CatalogoResolver,
 ) (IDsCatalogo, error) {
 	if resolver == nil {
 		return IDsCatalogo{}, errors.New("no hay resolvedor de catálogos configurado")
 	}
-	if getenv == nil {
-		getenv = os.Getenv
+	if leer == nil {
+		leer = Valor
 	}
 
 	natural, err := resolverID(
-		ctx, getenv, EnvTipoContribuyenteNatural, "P_NATURAL",
+		ctx, leer, EnvTipoContribuyenteNatural, "P_NATURAL",
 		resolver.ResolverTipoContribuyente,
 	)
 	if err != nil {
@@ -77,7 +76,7 @@ func CargarIDsCatalogo(
 	}
 
 	juridica, err := resolverID(
-		ctx, getenv, EnvTipoContribuyenteJuridica, "P_JURIDICA",
+		ctx, leer, EnvTipoContribuyenteJuridica, "P_JURIDICA",
 		resolver.ResolverTipoContribuyente,
 	)
 	if err != nil {
@@ -85,7 +84,7 @@ func CargarIDsCatalogo(
 	}
 
 	nit, err := resolverID(
-		ctx, getenv, EnvTipoDocumentoNIT, "NIT",
+		ctx, leer, EnvTipoDocumentoNIT, "NIT",
 		resolver.ResolverTipoDocumento,
 	)
 	if err != nil {
@@ -108,12 +107,12 @@ func CargarIDsCatalogo(
 
 func resolverID(
 	ctx context.Context,
-	getenv func(string) string,
+	leer func(string) string,
 	variable string,
 	codigo string,
 	porCatalogo func(context.Context, string) (int, error),
 ) (IDCatalogo, error) {
-	if valor := strings.TrimSpace(getenv(variable)); valor != "" {
+	if valor := strings.TrimSpace(leer(variable)); valor != "" {
 		id, err := strconv.Atoi(valor)
 		if err != nil || id <= 0 {
 			return IDCatalogo{}, fmt.Errorf("%s debe ser un entero positivo: %q", variable, valor)

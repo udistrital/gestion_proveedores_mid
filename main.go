@@ -3,9 +3,7 @@ package main
 import (
 	"context"
 	"log"
-	"os"
 	"strconv"
-	"strings"
 	"time"
 
 	beego "github.com/beego/beego/v2/server/web"
@@ -49,7 +47,7 @@ func main() {
 		Client:  clients.HTTPClient{},
 	}
 
-	ids, err := config.CargarIDsCatalogo(context.Background(), os.Getenv, tercerosService)
+	ids, err := config.CargarIDsCatalogo(context.Background(), config.Valor, tercerosService)
 	if err != nil {
 		log.Fatalf("resolviendo los catálogos del dominio 1: %v", err)
 	}
@@ -59,7 +57,7 @@ func main() {
 		urls["terceros"],
 		urls["ubicaciones"],
 	)
-	overridesInfoComplementaria, err := config.CargarOverridesInfoComplementaria(os.Getenv)
+	overridesInfoComplementaria, err := config.CargarOverridesInfoComplementaria(config.Valor)
 	if err != nil {
 		log.Fatalf("resolviendo overrides de info_complementaria: %v", err)
 	}
@@ -87,15 +85,15 @@ func main() {
 		catalogos,
 		parametros,
 		services.CuentaBancariaConfig{
-			TipoParametroEntidadBancaria: os.Getenv("MID_TIPO_PARAMETRO_ENTIDAD_BANCARIA"),
-			TipoParametroTipoCuenta:      os.Getenv("MID_TIPO_PARAMETRO_TIPO_CUENTA"),
-			TipoParametroCanalContacto:   os.Getenv("MID_TIPO_PARAMETRO_CANAL_CONTACTO"),
-			CodigoCanalContactoPago:      os.Getenv("MID_CODIGO_CANAL_CONTACTO_PAGO"),
-			PropositoContactoPago:        os.Getenv("MID_PROPOSITO_CONTACTO_PAGO"),
-			GrupoProveedorNatural:        os.Getenv("MID_GRUPO_PROVEEDOR_NATURAL"),
-			GrupoProveedorJuridico:       os.Getenv("MID_GRUPO_PROVEEDOR_JURIDICO"),
-			TipoProveedorNatural:         enteroEnvODefecto("MID_TIPO_PROVEEDOR_NATURAL", 1),
-			TipoProveedorJuridico:        enteroEnvODefecto("MID_TIPO_PROVEEDOR_JURIDICO", 2),
+			TipoParametroEntidadBancaria: config.Valor("MID_TIPO_PARAMETRO_ENTIDAD_BANCARIA"),
+			TipoParametroTipoCuenta:      config.Valor("MID_TIPO_PARAMETRO_TIPO_CUENTA"),
+			TipoParametroCanalContacto:   config.Valor("MID_TIPO_PARAMETRO_CANAL_CONTACTO"),
+			CodigoCanalContactoPago:      config.Valor("MID_CODIGO_CANAL_CONTACTO_PAGO"),
+			PropositoContactoPago:        config.Valor("MID_PROPOSITO_CONTACTO_PAGO"),
+			GrupoProveedorNatural:        config.Valor("MID_GRUPO_PROVEEDOR_NATURAL"),
+			GrupoProveedorJuridico:       config.Valor("MID_GRUPO_PROVEEDOR_JURIDICO"),
+			TipoProveedorNatural:         enteroConfigurado("MID_TIPO_PROVEEDOR_NATURAL", 1),
+			TipoProveedorJuridico:        enteroConfigurado("MID_TIPO_PROVEEDOR_JURIDICO", 2),
 			TipoContribuyenteNatural:     ids.TipoContribuyenteNatural.Valor,
 			TipoContribuyenteJuridica:    ids.TipoContribuyenteJuridica.Valor,
 		},
@@ -106,8 +104,8 @@ func main() {
 		catalogos,
 		parametros,
 		services.ConsultaProveedorConfig{
-			TipoProveedorNatural:  enteroEnvODefecto("MID_TIPO_PROVEEDOR_NATURAL", 1),
-			TipoProveedorJuridico: enteroEnvODefecto("MID_TIPO_PROVEEDOR_JURIDICO", 2),
+			TipoProveedorNatural:  enteroConfigurado("MID_TIPO_PROVEEDOR_NATURAL", 1),
+			TipoProveedorJuridico: enteroConfigurado("MID_TIPO_PROVEEDOR_JURIDICO", 2),
 		},
 	)
 	controllers.ConfigurarConsultaProveedorService(consultaProveedor)
@@ -116,9 +114,9 @@ func main() {
 		catalogos,
 		parametros,
 		ids.TipoContribuyenteNatural.Valor,
-		enteroEnvODefecto("MID_TIPO_PROVEEDOR_NATURAL", 1),
-		os.Getenv("MID_TIPO_PARAMETRO_CIIU"),
-		os.Getenv("MID_TIPO_PARAMETRO_CANAL_CONTACTO"),
+		enteroConfigurado("MID_TIPO_PROVEEDOR_NATURAL", 1),
+		config.Valor("MID_TIPO_PARAMETRO_CIIU"),
+		config.Valor("MID_TIPO_PARAMETRO_CANAL_CONTACTO"),
 	)
 	controllers.ConfigurarCaracterizacionNaturalWriteService(caracterizacionNatural)
 
@@ -128,15 +126,15 @@ func main() {
 		parametros,
 		ids.TipoContribuyenteJuridica.Valor,
 		ids.TipoContribuyenteNatural.Valor,
-		enteroEnvODefecto("MID_TIPO_PROVEEDOR_JURIDICO", 2),
-		enteroEnvODefecto("MID_TIPO_PROVEEDOR_NATURAL", 1),
-		os.Getenv("MID_TIPO_PARAMETRO_CIIU"),
-		os.Getenv("MID_TIPO_PARAMETRO_CANAL_CONTACTO"),
-		os.Getenv("MID_TIPO_PARAMETRO_REGIMEN_CONTRIBUTIVO"),
-		os.Getenv("MID_TIPO_PARAMETRO_TIPO_CONFORMACION"),
-		os.Getenv("MID_GRUPO_PROCEDENCIA"),
-		os.Getenv("MID_GRUPO_CARGO"),
-		os.Getenv("MID_GRUPO_PROVEEDOR_JURIDICO"),
+		enteroConfigurado("MID_TIPO_PROVEEDOR_JURIDICO", 2),
+		enteroConfigurado("MID_TIPO_PROVEEDOR_NATURAL", 1),
+		config.Valor("MID_TIPO_PARAMETRO_CIIU"),
+		config.Valor("MID_TIPO_PARAMETRO_CANAL_CONTACTO"),
+		config.Valor("MID_TIPO_PARAMETRO_REGIMEN_CONTRIBUTIVO"),
+		config.Valor("MID_TIPO_PARAMETRO_TIPO_CONFORMACION"),
+		config.Valor("MID_GRUPO_PROCEDENCIA"),
+		config.Valor("MID_GRUPO_CARGO"),
+		config.Valor("MID_GRUPO_PROVEEDOR_JURIDICO"),
 	)
 	controllers.ConfigurarCaracterizacionJuridicaWriteService(caracterizacionJuridica)
 
@@ -159,7 +157,7 @@ func main() {
 // del router para que un OPTIONS no termine en 404.
 func configurarCORS() {
 	beego.InsertFilter("*", beego.BeforeRouter, cors.Allow(&cors.Options{
-		AllowOrigins: config.CORSAllowedOrigins(beego.BConfig.RunMode),
+		AllowOrigins: config.CORSAllowedOrigins(beego.BConfig.RunMode, config.Valor("CORS_ALLOWED_ORIGINS")),
 		AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders: []string{
 			"Accept",
@@ -174,11 +172,11 @@ func configurarCORS() {
 	}))
 }
 
-// enteroEnvODefecto lee un entero positivo desde el entorno. Si la variable no
-// está definida usa el valor por defecto; si está definida y es inválida, el
-// arranque falla para no operar con IDs incorrectos.
-func enteroEnvODefecto(nombre string, defecto int) int {
-	valor := strings.TrimSpace(os.Getenv(nombre))
+// enteroConfigurado lee un entero positivo desde conf/app.conf. Si la clave está
+// vacía usa el valor por defecto; si es inválida, el arranque falla para no
+// operar con IDs incorrectos.
+func enteroConfigurado(nombre string, defecto int) int {
+	valor := config.Valor(nombre)
 	if valor == "" {
 		return defecto
 	}

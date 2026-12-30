@@ -34,7 +34,7 @@ MID_TIPO_DOCUMENTO_NIT=[Id del tipo de documento NIT]
 
 Si se omiten los Ids de catálogo, el MID los consulta en `terceros_crud` al arrancar y **no inicia** si la consulta falla.
 
-Las siguientes variables son opcionales. Si se omiten, se usa el valor por defecto:
+Las siguientes variables son opcionales. Si se omiten, se usa el valor por defecto definido en `conf/app.conf`:
 
 | Variable | Valor por defecto |
 | -- | -- |
@@ -53,7 +53,7 @@ Las siguientes variables son opcionales. Si se omiten, se usa el valor por defec
 | `MID_CODIGO_CANAL_CONTACTO_PAGO` | `EMAIL` |
 | `MID_PROPOSITO_CONTACTO_PAGO` | `PAGOS` |
 
-Las variables `MID_INFOCOMP_*` fijan el Id de un registro de `info_complementaria` cuando su código está duplicado. La lista completa está en `config/infocomplementaria.go`.
+Las variables `MID_INFOCOMP_*` fijan el Id de un registro de `info_complementaria` cuando su código está duplicado. La lista completa está en `conf/app.conf`.
 
 ### Autenticación
 

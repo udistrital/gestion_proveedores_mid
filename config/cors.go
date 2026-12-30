@@ -1,18 +1,15 @@
 package config
 
-import (
-	"os"
-	"strings"
-)
+import "strings"
 
 // CORSAllowedOrigins devuelve los orígenes permitidos por el filtro CORS.
 //
 // Prioridad:
-//  1. CORS_ALLOWED_ORIGINS, separada por comas. El valor "*" permite todos.
+//  1. configurados (CORS_ALLOWED_ORIGINS en conf/app.conf), separados por comas. El valor "*" permite todos.
 //  2. En desarrollo, los orígenes locales del ROOT y del MF.
 //  3. En otros entornos, los subdominios institucionales.
-func CORSAllowedOrigins(runMode string) []string {
-	if raw := strings.TrimSpace(os.Getenv("CORS_ALLOWED_ORIGINS")); raw != "" {
+func CORSAllowedOrigins(runMode, configurados string) []string {
+	if raw := strings.TrimSpace(configurados); raw != "" {
 		origenes := make([]string, 0)
 		for _, parte := range strings.Split(raw, ",") {
 			if origen := strings.TrimSpace(parte); origen != "" {

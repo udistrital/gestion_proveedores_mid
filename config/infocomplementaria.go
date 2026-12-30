@@ -2,7 +2,6 @@ package config
 
 import (
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 )
@@ -44,13 +43,13 @@ var VariablesInfoComplementaria = map[string]string{
 // CargarOverridesInfoComplementaria lee las variables MID_INFOCOMP_* definidas
 // y devuelve un mapa código→Id. Las variables ausentes o vacías se ignoran. Un
 // valor inválido devuelve error para no arrancar con IDs incorrectos.
-func CargarOverridesInfoComplementaria(getenv func(string) string) (map[string]int64, error) {
-	if getenv == nil {
-		getenv = os.Getenv
+func CargarOverridesInfoComplementaria(leer func(string) string) (map[string]int64, error) {
+	if leer == nil {
+		leer = Valor
 	}
 	overrides := make(map[string]int64)
 	for codigo, variable := range VariablesInfoComplementaria {
-		valor := strings.TrimSpace(getenv(variable))
+		valor := strings.TrimSpace(leer(variable))
 		if valor == "" {
 			continue
 		}
