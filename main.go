@@ -14,6 +14,7 @@ import (
 	"github.com/udistrital/utils_oas/v2/auditoria"
 	"github.com/udistrital/utils_oas/v2/customerror"
 	"github.com/udistrital/utils_oas/v2/security"
+	"github.com/udistrital/utils_oas/v2/xray"
 
 	"github.com/udistrital/gestion_proveedores_mid/clients"
 	"github.com/udistrital/gestion_proveedores_mid/config"
@@ -161,6 +162,7 @@ func main() {
 	auditoria.InitWithAuthEnforcer()
 	apistatus.Init()
 	security.SetSecurityHeaders()
+	xray.Init()
 	beego.ErrorController(&customerror.CustomErrorController{})
 	beego.Run()
 }
