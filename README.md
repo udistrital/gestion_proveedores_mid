@@ -90,10 +90,11 @@ cd gestion_proveedores_mid
 
 #### Ejecución para Desarrollo
 
-La API carga el archivo `.env` al iniciar. Las variables ya definidas en el entorno tienen prioridad.
+La API no lee el archivo `.env`: las variables se deben cargar en la terminal antes de ejecutarla.
 
 ```shell
 cp .env.example .env # Configurar las variables de entorno
+set -a; source .env; set +a # Cargar las variables en la terminal
 go mod tidy
 bee run
 ```

@@ -22,17 +22,6 @@ import (
 )
 
 func main() {
-	if _, err := config.CargarDotEnv(".env"); err != nil {
-		log.Printf("config: no se pudo cargar .env: %v", err)
-	}
-
-	// Beego lee conf/app.conf durante la inicialización del paquete, antes de
-	// main. Se recarga aquí para que las variables cargadas desde .env también
-	// apliquen a httpport, runmode y a los hosts de los CRUD.
-	if err := beego.LoadAppConfig("ini", "conf/app.conf"); err != nil {
-		log.Printf("config: no se pudo recargar conf/app.conf: %v", err)
-	}
-
 	cfg := config.Load()
 	urls := cfg.URLs()
 
