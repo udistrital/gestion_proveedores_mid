@@ -26,9 +26,9 @@ type capturador struct {
 	formato logs.LogFormatter
 }
 
-func (c *capturador) Init(string) error              { return nil }
-func (c *capturador) Destroy()                        {}
-func (c *capturador) Flush()                          {}
+func (c *capturador) Init(string) error                { return nil }
+func (c *capturador) Destroy()                         {}
+func (c *capturador) Flush()                           {}
 func (c *capturador) SetFormatter(f logs.LogFormatter) { c.formato = f }
 
 func (c *capturador) WriteMsg(lm *logs.LogMsg) error {

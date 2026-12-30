@@ -78,16 +78,15 @@ func (f *crudTercerosFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"Id": id, "Activo": true, "CodigoAbreviacion": codigo,
 		})
 
-	case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/lugar/"):
-		id, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/v1/lugar/"))
+	case r.Method == http.MethodGet && r.URL.Path == "/lugar":
+		id, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Query().Get("query"), "Id:"))
 		if id == 9999 {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = io.WriteString(w, `{"Message":"no encontrado"}`)
+			_, _ = io.WriteString(w, `[{}]`)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		_ = json.NewEncoder(w).Encode([]map[string]any{{
 			"Id": id, "Activo": true, "Nombre": "Lugar",
-		})
+		}})
 
 	case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/tercero/"):
 		id, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/v1/tercero/"))
