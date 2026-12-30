@@ -5,8 +5,8 @@ import "time"
 
 // RegistroProveedorNatural es el cuerpo de POST /v1/proveedores/natural.
 type RegistroProveedorNatural struct {
-	TipoProveedor       int64                   `json:"TipoProveedor"`
-	DatosBasicos        DatosBasicosNatural     `json:"DatosBasicos"`
+	TipoProveedor       int64                      `json:"TipoProveedor"`
+	DatosBasicos        DatosBasicosNatural        `json:"DatosBasicos"`
 	DatosIdentificacion DatosIdentificacionNatural `json:"DatosIdentificacion"`
 }
 
@@ -22,10 +22,10 @@ type DatosBasicosNatural struct {
 // DatosIdentificacionNatural son los datos de identificación en la petición.
 // Numero es string para conservar ceros iniciales en todo el flujo.
 type DatosIdentificacionNatural struct {
-	Numero          string    `json:"Numero"`
-	TipoDocumentoId int64     `json:"TipoDocumentoId"`
-	CiudadExpedicion int64    `json:"CiudadExpedicion"`
-	FechaExpedicion time.Time `json:"FechaExpedicion"`
+	Numero           string    `json:"Numero"`
+	TipoDocumentoId  int64     `json:"TipoDocumentoId"`
+	CiudadExpedicion int64     `json:"CiudadExpedicion"`
+	FechaExpedicion  time.Time `json:"FechaExpedicion"`
 }
 
 // RegistroProveedorData es el contenido de `Data` en la respuesta. DatosBasicos
