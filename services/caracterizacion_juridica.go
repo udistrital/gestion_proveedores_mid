@@ -20,12 +20,6 @@ const (
 	endpointRepresentacion    = "/v1/representacion"
 
 	maxCodigoPostalJuridico = 16
-
-	grupoProveedorJuridicoPorDefecto = "PROVEEDOR_JURIDICO"
-	grupoProcedenciaPorDefecto       = "PROCEDENCIA"
-	grupoCargoPorDefecto             = "Grupo_5"
-	tipoRegimenContributivoDefecto   = "REG_CONT"
-	tipoTipoConformacionDefecto      = "TIPO_CONFORMACION"
 )
 
 // ParametrosJuridica extiende la validación de parámetros con la resolución
@@ -89,7 +83,7 @@ type CaracterizacionJuridicaService struct {
 }
 
 // NewCaracterizacionJuridicaService construye el servicio del dominio 2
-// jurídico. Los valores vacíos usan los códigos por defecto del repositorio.
+// jurídico.
 func NewCaracterizacionJuridicaService(
 	catalogos CatalogosCaracterizacion,
 	representantes RepresentanteCatalogos,
@@ -106,27 +100,6 @@ func NewCaracterizacionJuridicaService(
 	grupoCargo string,
 	grupoProveedorJuridico string,
 ) CaracterizacionJuridicaService {
-	if tipoProveedorJuridico <= 0 {
-		tipoProveedorJuridico = 2
-	}
-	if tipoProveedorNatural <= 0 {
-		tipoProveedorNatural = 1
-	}
-	if strings.TrimSpace(tipoParametroRegimenContributivo) == "" {
-		tipoParametroRegimenContributivo = tipoRegimenContributivoDefecto
-	}
-	if strings.TrimSpace(tipoParametroTipoConformacion) == "" {
-		tipoParametroTipoConformacion = tipoTipoConformacionDefecto
-	}
-	if strings.TrimSpace(grupoProcedencia) == "" {
-		grupoProcedencia = grupoProcedenciaPorDefecto
-	}
-	if strings.TrimSpace(grupoCargo) == "" {
-		grupoCargo = grupoCargoPorDefecto
-	}
-	if strings.TrimSpace(grupoProveedorJuridico) == "" {
-		grupoProveedorJuridico = grupoProveedorJuridicoPorDefecto
-	}
 	if representantes == nil {
 		if catalogosConcretos, ok := catalogos.(RepresentanteCatalogos); ok {
 			representantes = catalogosConcretos
@@ -144,11 +117,11 @@ func NewCaracterizacionJuridicaService(
 		TipoContribuyenteNatural:         tipoContribuyenteNatural,
 		TipoProveedorJuridico:            tipoProveedorJuridico,
 		TipoProveedorNatural:             tipoProveedorNatural,
-		TipoParametroRegimenContributivo: strings.TrimSpace(tipoParametroRegimenContributivo),
-		TipoParametroTipoConformacion:    strings.TrimSpace(tipoParametroTipoConformacion),
-		GrupoProcedencia:                 strings.TrimSpace(grupoProcedencia),
-		GrupoCargo:                       strings.TrimSpace(grupoCargo),
-		GrupoProveedorJuridico:           strings.TrimSpace(grupoProveedorJuridico),
+		TipoParametroRegimenContributivo: tipoParametroRegimenContributivo,
+		TipoParametroTipoConformacion:    tipoParametroTipoConformacion,
+		GrupoProcedencia:                 grupoProcedencia,
+		GrupoCargo:                       grupoCargo,
+		GrupoProveedorJuridico:           grupoProveedorJuridico,
 	}
 }
 

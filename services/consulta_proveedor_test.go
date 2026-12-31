@@ -17,7 +17,7 @@ func servicioConsultaPrueba(t *testing.T, crud *crudCuentaFake) ConsultaProveedo
 	return NewConsultaProveedorService(
 		nuevoCatalogosCuentaFake(),
 		nuevoParametrosCuentaFake(),
-		ConsultaProveedorConfig{},
+		ConsultaProveedorConfig{TipoProveedorNatural: 1, TipoProveedorJuridico: 2},
 	)
 }
 

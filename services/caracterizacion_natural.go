@@ -102,19 +102,13 @@ func NewCaracterizacionNaturalService(
 	tipoParametroCIIU string,
 	tipoParametroCanalContacto string,
 ) CaracterizacionNaturalService {
-	if tipoProveedorNatural <= 0 {
-		tipoProveedorNatural = 1
-	}
-	if strings.TrimSpace(tipoParametroCIIU) == "" {
-		tipoParametroCIIU = "CIIU"
-	}
 	return CaracterizacionNaturalService{
 		Catalogos:                  catalogos,
 		Parametros:                 parametros,
 		TipoContribuyenteNatural:   tipoContribuyenteNatural,
 		TipoProveedorNatural:       tipoProveedorNatural,
-		TipoParametroCIIU:          strings.TrimSpace(tipoParametroCIIU),
-		TipoParametroCanalContacto: strings.TrimSpace(tipoParametroCanalContacto),
+		TipoParametroCIIU:          tipoParametroCIIU,
+		TipoParametroCanalContacto: tipoParametroCanalContacto,
 		mutex:                      newKeyedMutex(),
 	}
 }

@@ -89,44 +89,15 @@ func (e *CuentaBancariaError) Error() string { return e.Message }
 
 func (e *CuentaBancariaError) Unwrap() error { return e.Cause }
 
-// NewCuentaBancariaService construye el servicio con defaults seguros.
+// NewCuentaBancariaService construye el servicio. Los valores por defecto están en
+// conf/app.conf, salvo el tipo de canal de contacto, que allí es opcional.
 func NewCuentaBancariaService(
 	catalogos CatalogosCuentaBancaria,
 	parametros ParametrosCuentaBancaria,
 	config CuentaBancariaConfig,
 ) CuentaBancariaService {
-	if strings.TrimSpace(config.TipoParametroEntidadBancaria) == "" {
-		config.TipoParametroEntidadBancaria = "EB"
-	}
-	if strings.TrimSpace(config.TipoParametroTipoCuenta) == "" {
-		config.TipoParametroTipoCuenta = "TCB"
-	}
-	if strings.TrimSpace(config.TipoParametroCanalContacto) == "" {
+	if config.TipoParametroCanalContacto == "" {
 		config.TipoParametroCanalContacto = "MED_COMUNICACION"
-	}
-	if strings.TrimSpace(config.CodigoCanalContactoPago) == "" {
-		config.CodigoCanalContactoPago = "EMAIL"
-	}
-	if strings.TrimSpace(config.PropositoContactoPago) == "" {
-		config.PropositoContactoPago = "PAGOS"
-	}
-	if strings.TrimSpace(config.GrupoProveedorNatural) == "" {
-		config.GrupoProveedorNatural = "PROVEEDOR_NATURAL"
-	}
-	if strings.TrimSpace(config.GrupoProveedorJuridico) == "" {
-		config.GrupoProveedorJuridico = "PROVEEDOR_JURIDICO"
-	}
-	if config.TipoProveedorNatural <= 0 {
-		config.TipoProveedorNatural = 1
-	}
-	if config.TipoProveedorJuridico <= 0 {
-		config.TipoProveedorJuridico = 2
-	}
-	if config.TipoContribuyenteNatural <= 0 {
-		config.TipoContribuyenteNatural = 1
-	}
-	if config.TipoContribuyenteJuridica <= 0 {
-		config.TipoContribuyenteJuridica = 2
 	}
 	return CuentaBancariaService{
 		Catalogos:  catalogos,

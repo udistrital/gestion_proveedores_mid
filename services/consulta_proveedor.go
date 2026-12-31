@@ -79,12 +79,6 @@ func NewConsultaProveedorService(
 	parametros ParametrosConsultaProveedor,
 	config ConsultaProveedorConfig,
 ) ConsultaProveedorService {
-	if config.TipoProveedorNatural <= 0 {
-		config.TipoProveedorNatural = 1
-	}
-	if config.TipoProveedorJuridico <= 0 {
-		config.TipoProveedorJuridico = 2
-	}
 	return ConsultaProveedorService{
 		Catalogos:  catalogos,
 		Parametros: parametros,
