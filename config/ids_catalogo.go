@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-	"strings"
 )
 
 const (
@@ -112,7 +111,7 @@ func resolverID(
 	codigo string,
 	porCatalogo func(context.Context, string) (int, error),
 ) (IDCatalogo, error) {
-	if valor := strings.TrimSpace(leer(variable)); valor != "" {
+	if valor := leer(variable); valor != "" {
 		id, err := strconv.Atoi(valor)
 		if err != nil || id <= 0 {
 			return IDCatalogo{}, fmt.Errorf("%s debe ser un entero positivo: %q", variable, valor)

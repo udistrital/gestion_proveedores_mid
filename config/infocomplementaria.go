@@ -3,7 +3,6 @@ package config
 import (
 	"fmt"
 	"strconv"
-	"strings"
 )
 
 // VariablesInfoComplementaria asocia cada código de info_complementaria con la
@@ -49,7 +48,7 @@ func CargarOverridesInfoComplementaria(leer func(string) string) (map[string]int
 	}
 	overrides := make(map[string]int64)
 	for codigo, variable := range VariablesInfoComplementaria {
-		valor := strings.TrimSpace(leer(variable))
+		valor := leer(variable)
 		if valor == "" {
 			continue
 		}

@@ -1,10 +1,6 @@
 package config
 
-import (
-	"strings"
-
-	beego "github.com/beego/beego/v2/server/web"
-)
+import beego "github.com/beego/beego/v2/server/web"
 
 // Config contiene la configuración de los servicios consumidos por gestion_proveedores_mid.
 type Config struct {
@@ -14,12 +10,11 @@ type Config struct {
 	UbicacionesCRUDURL     string
 }
 
-// Valor lee una clave de conf/app.conf sin espacios alrededor. Las claves de
-// catálogo se llaman igual que la variable de entorno que las alimenta. Si no
-// existe, devuelve una cadena vacía.
+// Valor lee una clave de conf/app.conf. Las claves de catálogo se llaman igual
+// que la variable de entorno que las alimenta. Si no existe, devuelve una cadena
+// vacía.
 func Valor(clave string) string {
-	valor, _ := beego.AppConfig.String(clave)
-	return strings.TrimSpace(valor)
+	return beego.AppConfig.DefaultString(clave, "")
 }
 
 // Load lee de conf/app.conf las URL de los servicios. Beego resuelve las

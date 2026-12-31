@@ -9,7 +9,7 @@ func TestCargarOverridesInfoComplementaria(t *testing.T) {
 	overrides, err := CargarOverridesInfoComplementaria(func(clave string) string {
 		switch clave {
 		case "MID_INFOCOMP_DESCRIPCION":
-			return " 53 "
+			return "53"
 		case "MID_INFOCOMP_EPS":
 			return "308"
 		default:
