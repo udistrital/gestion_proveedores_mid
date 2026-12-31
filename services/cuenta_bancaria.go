@@ -13,7 +13,7 @@ import (
 
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 const (
@@ -72,7 +72,7 @@ type CuentaBancariaService struct {
 // informativos y si hubo fallo parcial.
 type CuentaBancariaResult struct {
 	Data    models.CuentaBancariaData
-	Avisos  []responses.RelationError
+	Avisos  []utils.RelationError
 	Parcial bool
 }
 
@@ -89,44 +89,15 @@ func (e *CuentaBancariaError) Error() string { return e.Message }
 
 func (e *CuentaBancariaError) Unwrap() error { return e.Cause }
 
-// NewCuentaBancariaService construye el servicio con defaults seguros.
+// NewCuentaBancariaService construye el servicio. Los valores por defecto están en
+// conf/app.conf, salvo el tipo de canal de contacto, que allí es opcional.
 func NewCuentaBancariaService(
 	catalogos CatalogosCuentaBancaria,
 	parametros ParametrosCuentaBancaria,
 	config CuentaBancariaConfig,
 ) CuentaBancariaService {
-	if strings.TrimSpace(config.TipoParametroEntidadBancaria) == "" {
-		config.TipoParametroEntidadBancaria = "EB"
-	}
-	if strings.TrimSpace(config.TipoParametroTipoCuenta) == "" {
-		config.TipoParametroTipoCuenta = "TCB"
-	}
-	if strings.TrimSpace(config.TipoParametroCanalContacto) == "" {
+	if config.TipoParametroCanalContacto == "" {
 		config.TipoParametroCanalContacto = "MED_COMUNICACION"
-	}
-	if strings.TrimSpace(config.CodigoCanalContactoPago) == "" {
-		config.CodigoCanalContactoPago = "EMAIL"
-	}
-	if strings.TrimSpace(config.PropositoContactoPago) == "" {
-		config.PropositoContactoPago = "PAGOS"
-	}
-	if strings.TrimSpace(config.GrupoProveedorNatural) == "" {
-		config.GrupoProveedorNatural = "PROVEEDOR_NATURAL"
-	}
-	if strings.TrimSpace(config.GrupoProveedorJuridico) == "" {
-		config.GrupoProveedorJuridico = "PROVEEDOR_JURIDICO"
-	}
-	if config.TipoProveedorNatural <= 0 {
-		config.TipoProveedorNatural = 1
-	}
-	if config.TipoProveedorJuridico <= 0 {
-		config.TipoProveedorJuridico = 2
-	}
-	if config.TipoContribuyenteNatural <= 0 {
-		config.TipoContribuyenteNatural = 1
-	}
-	if config.TipoContribuyenteJuridica <= 0 {
-		config.TipoContribuyenteJuridica = 2
 	}
 	return CuentaBancariaService{
 		Catalogos:  catalogos,
@@ -170,7 +141,7 @@ func (s CuentaBancariaService) Registrar(
 ) (CuentaBancariaResult, error) {
 	resultado := CuentaBancariaResult{
 		Data:   nuevoResultadoCuenta(terceroID),
-		Avisos: []responses.RelationError{},
+		Avisos: []utils.RelationError{},
 	}
 	fallar := func(err error) (CuentaBancariaResult, error) {
 		var cuentaErr *CuentaBancariaError
@@ -787,7 +758,7 @@ func (s CuentaBancariaService) materializarContactoPago(
 	terceroID int64,
 	proveedorID int64,
 	entrada contactoPagoPreparado,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	// No se envían sortby/order: el CRUD de contacto responde 404 cuando se
 	// combinan con un listado filtrado. GetAllProveedoresMapas ordena por Id.
 	filtros := url.Values{
@@ -807,9 +778,9 @@ func (s CuentaBancariaService) materializarContactoPago(
 			fmt.Errorf("consulta de contacto con estado %d", status))
 	}
 	activos, inactivos := separarActivosProveedor(registros)
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(activos) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "ContactoPago",
 			Service: "gestion_proveedores_crud",
 			Message: "Se encontraron varios contactos de pago activos para el mismo canal; se usó el primero",
@@ -855,8 +826,8 @@ func (s CuentaBancariaService) actualizarContactoPago(
 	contactoID int64,
 	proposito string,
 	entrada contactoPagoPreparado,
-	aviso *responses.RelationError,
-) (int64, string, *responses.RelationError, error) {
+	aviso *utils.RelationError,
+) (int64, string, *utils.RelationError, error) {
 	var registro map[string]any
 	ok, status, err := GetOneProveedores(ctx, fmt.Sprintf("%s/%d", endpointContacto, contactoID), &registro)
 	if err != nil {
@@ -966,12 +937,12 @@ func (s CuentaBancariaService) materializarCuentaBancaria(
 	contactoPagoID int64,
 	entrada models.CuentaBancariaInput,
 	catalogos catalogosCuenta,
-) (models.CuentaBancariaRegistrada, string, *responses.RelationError, error) {
+) (models.CuentaBancariaRegistrada, string, *utils.RelationError, error) {
 	if entrada.Activo != nil && !*entrada.Activo {
 		return s.desactivarCuentaBancaria(ctx, terceroID, proveedorID, entrada)
 	}
 	var registroExistente map[string]any
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 
 	if entrada.Id != nil {
 		registro, err := s.consultarCuentaBancariaPorID(ctx, *entrada.Id, proveedorID)
@@ -1159,7 +1130,7 @@ func (s CuentaBancariaService) desactivarCuentaBancaria(
 	terceroID int64,
 	proveedorID int64,
 	entrada models.CuentaBancariaInput,
-) (models.CuentaBancariaRegistrada, string, *responses.RelationError, error) {
+) (models.CuentaBancariaRegistrada, string, *utils.RelationError, error) {
 	if entrada.Id == nil || *entrada.Id <= 0 {
 		return models.CuentaBancariaRegistrada{}, "", nil, errorCuentaBancaria(400,
 			"Para desactivar una cuenta bancaria se requiere Id", nil)
@@ -1428,7 +1399,7 @@ func (s CuentaBancariaService) escribirInfoCuenta(
 	ctx context.Context,
 	terceroID int64,
 	plan infoCuentaPlan,
-) (models.InfoComplementariaTerceroRegistrada, string, *responses.RelationError, error) {
+) (models.InfoComplementariaTerceroRegistrada, string, *utils.RelationError, error) {
 	registrada := models.InfoComplementariaTerceroRegistrada{
 		InfoComplementariaId:          plan.infoID,
 		CodigoInfoComplementaria:      plan.codigo,
@@ -1451,9 +1422,9 @@ func (s CuentaBancariaService) escribirInfoCuenta(
 			fmt.Errorf("consulta de info_complementaria_tercero con estado %d", status))
 	}
 	activos, inactivos := separarRegistrosInfo(registros)
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(activos) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    plan.codigo,
 			Service: "terceros_crud",
 			Message: "Se encontraron varios registros activos para el mismo InfoComplementariaId; se usó el primero",
@@ -1520,12 +1491,12 @@ func (s CuentaBancariaService) escribirInfoCuenta(
 	return registrada, "actualizado", aviso, nil
 }
 
-func avisosCamposNoPersistidos(cuentas []models.CuentaBancariaInput) []responses.RelationError {
-	var avisos []responses.RelationError
+func avisosCamposNoPersistidos(cuentas []models.CuentaBancariaInput) []utils.RelationError {
+	var avisos []utils.RelationError
 	for i, cuenta := range cuentas {
 		prefijo := fmt.Sprintf("CuentaBancaria[%d]", i)
 		if cuenta.NombreTitular != nil {
-			avisos = append(avisos, responses.RelationError{
+			avisos = append(avisos, utils.RelationError{
 				Path:    prefijo + ".NombreTitular",
 				Service: "gestion_proveedores_crud",
 				Message: "Se capturó pero no se persiste: la columna aún no existe en el CRUD",
@@ -1533,7 +1504,7 @@ func avisosCamposNoPersistidos(cuentas []models.CuentaBancariaInput) []responses
 			})
 		}
 		if cuenta.CiudadAperturaId != nil {
-			avisos = append(avisos, responses.RelationError{
+			avisos = append(avisos, utils.RelationError{
 				Path:    prefijo + ".CiudadAperturaId",
 				Service: "gestion_proveedores_crud",
 				Message: "Se capturó pero no se persiste: la columna aún no existe en el CRUD",
@@ -1541,7 +1512,7 @@ func avisosCamposNoPersistidos(cuentas []models.CuentaBancariaInput) []responses
 			})
 		}
 		if cuenta.EsPrincipal != nil {
-			avisos = append(avisos, responses.RelationError{
+			avisos = append(avisos, utils.RelationError{
 				Path:    prefijo + ".EsPrincipal",
 				Service: "gestion_proveedores_crud",
 				Message: "Se capturó pero no se persiste: la columna aún no existe en el CRUD",

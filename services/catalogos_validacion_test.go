@@ -10,8 +10,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 func servidorCatalogoPrueba(
@@ -57,7 +55,6 @@ func servicioCatalogosPrueba(
 ) CatalogosService {
 	t.Helper()
 	servicio := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
 		servidor.URL,
 		servidor.URL,
 	)

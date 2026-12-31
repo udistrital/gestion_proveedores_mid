@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
+
+	beego "github.com/beego/beego/v2/server/web"
 
 	"github.com/udistrital/gestion_proveedores_mid/models"
 )
@@ -1335,5 +1338,20 @@ func TestCaracterizacionNaturalRegistrarPorProveedorInactivo(t *testing.T) {
 	var caracterizacionErr *CaracterizacionNaturalError
 	if !asCaracterizacionError(err, &caracterizacionErr) || caracterizacionErr.StatusCode != 409 {
 		t.Fatalf("se esperaba 409, obtuvo %v", err)
+	}
+}
+
+// crudDoble monta dos httptest (terceros y proveedores) y los fija en config.
+func crudDoble(t *testing.T, terceros, proveedores http.HandlerFunc) {
+	t.Helper()
+	st := httptest.NewServer(terceros)
+	sp := httptest.NewServer(proveedores)
+	t.Cleanup(st.Close)
+	t.Cleanup(sp.Close)
+	if err := beego.AppConfig.Set(claveHostTerceros, st.URL); err != nil {
+		t.Fatal(err)
+	}
+	if err := beego.AppConfig.Set(claveHostProveedores, sp.URL); err != nil {
+		t.Fatal(err)
 	}
 }

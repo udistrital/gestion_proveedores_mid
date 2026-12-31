@@ -13,7 +13,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/udistrital/gestion_proveedores_mid/clients"
 	"github.com/udistrital/gestion_proveedores_mid/config"
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
@@ -212,12 +211,10 @@ func servicioTerceroPrueba(t *testing.T, fake *crudTercerosFake) TerceroWriteSer
 		t.Fatal("no se cargó la configuración del servicio tercero")
 	}
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: server.Client()},
 		server.URL,
 		server.URL,
 	)
 	return NewTerceroWriteService(
-		clients.HTTPClient{Client: server.Client()},
 		urls,
 		cfg,
 		1,

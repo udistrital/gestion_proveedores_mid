@@ -358,7 +358,18 @@ func servicioCuentaPrueba(
 	t.Cleanup(srv.Close)
 	fijarHost(t, srv.URL)
 	fijarHostProveedores(t, srv.URL)
-	return NewCuentaBancariaService(catalogos, parametros, CuentaBancariaConfig{})
+	return NewCuentaBancariaService(catalogos, parametros, CuentaBancariaConfig{
+		TipoParametroEntidadBancaria: "EB",
+		TipoParametroTipoCuenta:      "TCB",
+		CodigoCanalContactoPago:      "EMAIL",
+		PropositoContactoPago:        "PAGOS",
+		GrupoProveedorNatural:        "PROVEEDOR_NATURAL",
+		GrupoProveedorJuridico:       "PROVEEDOR_JURIDICO",
+		TipoProveedorNatural:         1,
+		TipoProveedorJuridico:        2,
+		TipoContribuyenteNatural:     1,
+		TipoContribuyenteJuridica:    2,
+	})
 }
 
 func entradaCuentaNatural() models.RegistroCuentaBancaria {

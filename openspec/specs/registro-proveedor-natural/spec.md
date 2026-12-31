@@ -572,7 +572,7 @@ La implementación SHALL reutilizar los servicios del proyecto base (`base_engin
 
 Para este dominio:
 
-- SHALL reutilizar `clients.HTTPClient` para el transporte HTTP.
+- SHALL reutilizar las funciones de `clients` para el transporte HTTP.
 - SHALL reutilizar el cargador de `config` y los YAML de objetos de `terceros`.
 - SHALL reutilizar `helper.Write`, `WriteResolver` y `WriteResolverRegistry`.
 - SHALL reutilizar `services.EntityWriteResolver` para `Tercero` y `DatosIdentificacion`.
@@ -598,7 +598,7 @@ Ajustes obligatorios del proyecto base para este dominio:
 #### Scenario: Reutilización del motor base
 
 - **WHEN** se implementa el dominio 1
-- **THEN** el servicio usa `clients.HTTPClient`, `config`, `EntityWriteResolver` y `helper.Write` del proyecto base
+- **THEN** el servicio usa `clients`, `config`, `EntityWriteResolver` y `helper.Write` del proyecto base
 - **AND** no se duplica la lógica de upsert ni de propagación de llaves
 
 #### Scenario: Actualización con PUT

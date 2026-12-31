@@ -65,7 +65,7 @@ func (s TercerosService) resolverCatalogo(
 	query.Set("limit", "2")
 	endpoint.RawQuery = query.Encode()
 
-	registros, err := getAPIList[catalogoRespuesta](ctx, s.Client, endpoint.String())
+	registros, err := getAPIList[catalogoRespuesta](ctx, endpoint.String())
 	if err != nil {
 		return 0, fmt.Errorf("consultando catálogo %s: %w", recurso, err)
 	}

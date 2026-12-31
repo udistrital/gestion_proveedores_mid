@@ -29,6 +29,16 @@ type ConsultaProveedorController struct {
 
 // Post devuelve el árbol agregado del proveedor. Es POST porque el cuerpo
 // incluye el criterio de búsqueda y la lista opcional de Fields.
+// @Title Post
+// @Description Consulta un proveedor por TerceroId, ProveedorId o documento
+// @Param body body models.ConsultaProveedorRequest true "criterio de búsqueda"
+// @Success 200 proveedor con las secciones solicitadas en Fields
+// @Failure 400 petición inválida
+// @Failure 404 tercero o proveedor inexistente
+// @Failure 409 conflicto
+// @Failure 502 dependencia no disponible
+// @Failure 504 tiempo de espera agotado
+// @router /consulta [post]
 func (c *ConsultaProveedorController) Post() {
 	var entrada models.ConsultaProveedorRequest
 	if !decodificarCuerpo(&c.Controller, &entrada) {
@@ -39,11 +49,7 @@ func (c *ConsultaProveedorController) Post() {
 			"El servicio de consulta de proveedores no está configurado", nil)
 		return
 	}
-	ctx := c.Ctx.Request.Context()
-	if authorization := c.Ctx.Request.Header.Get("Authorization"); authorization != "" {
-		ctx = context.WithValue(ctx, "Authorization", authorization)
-	}
-	resultado, err := consultaProveedorReader.Consultar(ctx, entrada)
+	resultado, err := consultaProveedorReader.Consultar(c.Ctx.Request.Context(), entrada)
 	if err != nil {
 		responderErrorConsultaProveedor(&c.Controller, err)
 		return

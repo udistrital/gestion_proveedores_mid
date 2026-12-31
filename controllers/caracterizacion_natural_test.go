@@ -8,8 +8,8 @@ import (
 	"github.com/udistrital/gestion_proveedores_mid/controllers"
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
 	"github.com/udistrital/gestion_proveedores_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 type escritorCaracterizacionFake struct {
@@ -63,7 +63,7 @@ func resultadoCaracterizacionFake(parcial bool) services.CaracterizacionNaturalR
 	}
 	if parcial {
 		resultado.Parcial = true
-		resultado.Avisos = []responses.RelationError{{
+		resultado.Avisos = []utils.RelationError{{
 			Path: "ProveedorNatural", Service: "gestion_proveedores_crud",
 			Message: "fallo simulado", Kind: "dependency_failure",
 		}}

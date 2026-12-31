@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 const (
@@ -62,7 +62,7 @@ type ConsultaProveedorService struct {
 // ConsultaProveedorResult agrupa el árbol agregado y los avisos.
 type ConsultaProveedorResult struct {
 	Data   map[string]any
-	Avisos []responses.RelationError
+	Avisos []utils.RelationError
 }
 
 type ConsultaProveedorError struct {
@@ -79,12 +79,6 @@ func NewConsultaProveedorService(
 	parametros ParametrosConsultaProveedor,
 	config ConsultaProveedorConfig,
 ) ConsultaProveedorService {
-	if config.TipoProveedorNatural <= 0 {
-		config.TipoProveedorNatural = 1
-	}
-	if config.TipoProveedorJuridico <= 0 {
-		config.TipoProveedorJuridico = 2
-	}
 	return ConsultaProveedorService{
 		Catalogos:  catalogos,
 		Parametros: parametros,
@@ -99,7 +93,7 @@ func (s ConsultaProveedorService) Consultar(
 ) (ConsultaProveedorResult, error) {
 	resultado := ConsultaProveedorResult{
 		Data:   map[string]any{},
-		Avisos: []responses.RelationError{},
+		Avisos: []utils.RelationError{},
 	}
 	fallar := func(err error) (ConsultaProveedorResult, error) {
 		return resultado, err
@@ -132,7 +126,7 @@ func (s ConsultaProveedorService) Consultar(
 
 	var tercero map[string]any
 	var proveedor map[string]any
-	var avisoProveedor *responses.RelationError
+	var avisoProveedor *utils.RelationError
 	var terceroID int64
 	var err error
 
@@ -248,7 +242,7 @@ func (s ConsultaProveedorService) Consultar(
 			return fallar(err)
 		}
 		if tipoProveedor == "JURIDICA" {
-			var avisoRep *responses.RelationError
+			var avisoRep *utils.RelationError
 			representacion, avisoRep, err = s.consultarRepresentacion(ctx, proveedorID)
 			if err != nil {
 				return fallar(err)
@@ -401,7 +395,7 @@ func (s ConsultaProveedorService) resolverTerceroPorDocumento(
 	ctx context.Context,
 	tipoDocumentoID int64,
 	numero string,
-) (map[string]any, *responses.RelationError, error) {
+) (map[string]any, *utils.RelationError, error) {
 	numero = strings.TrimSpace(numero)
 	if tipoDocumentoID <= 0 || numero == "" {
 		return nil, nil, errorConsultaProveedor(400,
@@ -435,9 +429,9 @@ func (s ConsultaProveedorService) resolverTerceroPorDocumento(
 		return nil, nil, errorConsultaProveedor(404,
 			"No existe un tercero con el documento indicado", nil)
 	}
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(activos) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "DatosIdentificacion",
 			Service: "terceros_crud",
 			Message: "Se encontraron varias identificaciones activas; se usó la de menor Id",
@@ -549,7 +543,7 @@ func (s ConsultaProveedorService) listarInfoComplementaria(
 func (s ConsultaProveedorService) resolverProveedorConsulta(
 	ctx context.Context,
 	terceroID int64,
-) (map[string]any, *responses.RelationError, error) {
+) (map[string]any, *utils.RelationError, error) {
 	filtros := url.Values{
 		"query": {fmt.Sprintf("TerceroId:%d", terceroID)},
 		"limit": {"10"},
@@ -576,9 +570,9 @@ func (s ConsultaProveedorService) resolverProveedorConsulta(
 	if len(coincidencias) == 0 {
 		return nil, nil, nil
 	}
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(coincidencias) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "Proveedor",
 			Service: "gestion_proveedores_crud",
 			Message: "El tercero tiene varios proveedores; se usó el de menor Id",
@@ -755,7 +749,7 @@ func (s ConsultaProveedorService) listarCuentas(
 func (s ConsultaProveedorService) consultarRepresentacion(
 	ctx context.Context,
 	proveedorID int64,
-) (map[string]any, *responses.RelationError, error) {
+) (map[string]any, *utils.RelationError, error) {
 	registros, err := s.listarActivosProveedor(ctx, endpointRepresentacion, proveedorID)
 	if err != nil {
 		return nil, nil, err
@@ -763,9 +757,9 @@ func (s ConsultaProveedorService) consultarRepresentacion(
 	if len(registros) == 0 {
 		return nil, nil, nil
 	}
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(registros) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "Representacion",
 			Service: "gestion_proveedores_crud",
 			Message: "Se encontraron varias representaciones activas; se usó la de menor Id",

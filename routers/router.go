@@ -1,10 +1,9 @@
 // @APIVersion 1.0.0
-// @Title beego Test API
-// @Description beego has a very cool tools to autogenerate documents for your API
-// @Contact astaxie@gmail.com
-// @TermsOfServiceUrl http://beego.me/
-// @License Apache 2.0
-// @LicenseUrl http://www.apache.org/licenses/LICENSE-2.0.html
+// @Title gestion_proveedores_mid
+// @Description API MID de gestión de proveedores (Ágora): registro, caracterización, cuenta bancaria y consulta. Las respuestas llegan en el sobre Success, Status, Message y Data; los esquemas de respuesta describen el contenido de Data
+// @Contact computo@udistrital.edu.co
+// @License GPL-3.0
+// @LicenseUrl https://www.gnu.org/licenses/gpl-3.0.html
 package routers
 
 import (

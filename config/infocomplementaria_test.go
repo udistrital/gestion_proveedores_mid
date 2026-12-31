@@ -6,16 +6,11 @@ import (
 )
 
 func TestCargarOverridesInfoComplementaria(t *testing.T) {
-	overrides, err := CargarOverridesInfoComplementaria(func(clave string) string {
-		switch clave {
-		case "MID_INFOCOMP_DESCRIPCION":
-			return " 53 "
-		case "MID_INFOCOMP_EPS":
-			return "308"
-		default:
-			return ""
-		}
+	configurar(t, map[string]string{
+		"MID_INFOCOMP_DESCRIPCION": "53",
+		"MID_INFOCOMP_EPS":         "308",
 	})
+	overrides, err := CargarOverridesInfoComplementaria()
 	if err != nil {
 		t.Fatalf("CargarOverridesInfoComplementaria no debe fallar: %v", err)
 	}
@@ -28,12 +23,8 @@ func TestCargarOverridesInfoComplementaria(t *testing.T) {
 }
 
 func TestCargarOverridesInfoComplementariaRechazaValorInvalido(t *testing.T) {
-	_, err := CargarOverridesInfoComplementaria(func(clave string) string {
-		if clave == "MID_INFOCOMP_MIGRANTE" {
-			return "abc"
-		}
-		return ""
-	})
+	configurar(t, map[string]string{"MID_INFOCOMP_MIGRANTE": "abc"})
+	_, err := CargarOverridesInfoComplementaria()
 	if err == nil {
 		t.Fatal("se esperaba error para un override inválido")
 	}

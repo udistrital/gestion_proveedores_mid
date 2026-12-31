@@ -8,8 +8,8 @@ import (
 	"github.com/udistrital/gestion_proveedores_mid/controllers"
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
 	"github.com/udistrital/gestion_proveedores_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 type escritorCuentaFake struct {
@@ -62,7 +62,7 @@ func resultadoCuentaFake(creado bool) services.CuentaBancariaResult {
 	}
 	return services.CuentaBancariaResult{
 		Data:   data,
-		Avisos: []responses.RelationError{},
+		Avisos: []utils.RelationError{},
 	}
 }
 
@@ -160,7 +160,7 @@ func TestPutCuentaBancariaTerceroDiscordanteDevuelve400(t *testing.T) {
 func TestCuentaBancariaParcialDevuelve206(t *testing.T) {
 	resultado := resultadoCuentaFake(true)
 	resultado.Data.Resultado.Creados = []models.EntidadId{{Entidad: "Contacto", Id: 12}}
-	resultado.Avisos = []responses.RelationError{{
+	resultado.Avisos = []utils.RelationError{{
 		Path: "CuentaBancaria[0].NombreTitular", Service: "gestion_proveedores_crud",
 		Message: "Se capturó pero no se persiste", Kind: "not_persisted",
 	}}
@@ -195,7 +195,7 @@ func TestCuentaBancariaParcialDevuelve206(t *testing.T) {
 
 func TestCuentaBancariaAvisosNoPersistidos(t *testing.T) {
 	resultado := resultadoCuentaFake(false)
-	resultado.Avisos = []responses.RelationError{
+	resultado.Avisos = []utils.RelationError{
 		{Path: "CuentaBancaria[0].NombreTitular", Kind: "not_persisted"},
 		{Path: "CuentaBancaria[0].CiudadAperturaId", Kind: "not_persisted"},
 		{Path: "CuentaBancaria[0].EsPrincipal", Kind: "not_persisted"},

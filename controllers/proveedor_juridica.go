@@ -116,13 +116,8 @@ func (c *ProveedorJuridicoController) ejecutar(
 		return
 	}
 
-	ctx := services.WithAuthorization(
-		c.Ctx.Request.Context(),
-		c.Ctx.Request.Header.Get("Authorization"),
-	)
-
 	resultado, err := servicioTerceroJuridico.EscribirTerceroJuridico(
-		ctx, in, terceroID, verb,
+		c.Ctx.Request.Context(), in, terceroID, verb,
 	)
 	if err != nil {
 		c.responderError(err)
