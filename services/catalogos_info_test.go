@@ -97,7 +97,7 @@ func servidorCatalogosInfo(t *testing.T) *httptest.Server {
 func TestCatalogosInfoComplementariaPorCodigo(t *testing.T) {
 	servidor := servidorCatalogosInfo(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -127,7 +127,7 @@ func TestCatalogosInfoComplementariaPorCodigo(t *testing.T) {
 func TestCatalogosInfoComplementariaDeGrupo(t *testing.T) {
 	servidor := servidorCatalogosInfo(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -145,7 +145,7 @@ func TestCatalogosInfoComplementariaDeGrupo(t *testing.T) {
 func TestCatalogosInfoComplementariaPorCodigoYGrupo(t *testing.T) {
 	servidor := servidorCatalogosInfo(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -171,7 +171,7 @@ func TestCatalogosInfoComplementariaPorCodigoYGrupo(t *testing.T) {
 func TestCatalogosInfoComplementariaPorID(t *testing.T) {
 	servidor := servidorCatalogosInfo(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -189,7 +189,7 @@ func TestCatalogosInfoComplementariaPorID(t *testing.T) {
 func TestParametrosServiceParametroDeTipo(t *testing.T) {
 	servidor := servidorCatalogosInfo(t)
 	parametros := NewParametrosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 	)
 
@@ -206,7 +206,7 @@ func TestParametrosServiceParametroDeTipo(t *testing.T) {
 func TestCatalogosInfoComplementariaOverridePorEntorno(t *testing.T) {
 	servidor := servidorCatalogosInfo(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -236,7 +236,7 @@ func TestPrecargarInfoComplementariaEvitaConsultasPorCampo(t *testing.T) {
 	t.Cleanup(servidor.Close)
 
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)

@@ -83,7 +83,7 @@ func servidorCatalogosJuridica(t *testing.T) *httptest.Server {
 func TestCatalogosJuridicaTipoDocumentoPorCodigo(t *testing.T) {
 	servidor := servidorCatalogosJuridica(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -104,7 +104,7 @@ func TestCatalogosJuridicaTipoDocumentoPorCodigo(t *testing.T) {
 func TestCatalogosJuridicaTipoDocumentoPorID(t *testing.T) {
 	servidor := servidorCatalogosJuridica(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -145,7 +145,7 @@ func TestParametrosResolverPorCodigo(t *testing.T) {
 	}))
 	t.Cleanup(servidor.Close)
 	parametros := NewParametrosService(
-		clients.HTTPClient{Client: servidor.Client()}, servidor.URL,
+		clients.HTTPClient{}, servidor.URL,
 	)
 
 	id, existe, ambiguo, err := parametros.ResolverParametroPorCodigo(
@@ -171,7 +171,7 @@ func TestParametrosResolverPorCodigo(t *testing.T) {
 func TestCatalogosJuridicaTerceroPorDocumento(t *testing.T) {
 	servidor := servidorCatalogosJuridica(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)

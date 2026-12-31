@@ -212,12 +212,12 @@ func servicioTerceroPrueba(t *testing.T, fake *crudTercerosFake) TerceroWriteSer
 		t.Fatal("no se cargó la configuración del servicio tercero")
 	}
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{Client: server.Client()},
+		clients.HTTPClient{},
 		server.URL,
 		server.URL,
 	)
 	return NewTerceroWriteService(
-		clients.HTTPClient{Client: server.Client()},
+		clients.HTTPClient{},
 		urls,
 		cfg,
 		1,

@@ -57,7 +57,7 @@ func servicioCatalogosPrueba(
 ) CatalogosService {
 	t.Helper()
 	servicio := NewCatalogosService(
-		clients.HTTPClient{Client: servidor.Client()},
+		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
