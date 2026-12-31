@@ -115,13 +115,8 @@ func (c *ProveedorNaturalController) ejecutar(
 		return
 	}
 
-	ctx := services.WithAuthorization(
-		c.Ctx.Request.Context(),
-		c.Ctx.Request.Header.Get("Authorization"),
-	)
-
 	resultado, err := servicioTercero.EscribirTercero(
-		ctx, in, terceroID, verb,
+		c.Ctx.Request.Context(), in, terceroID, verb,
 	)
 	if err != nil {
 		c.responderError(err)

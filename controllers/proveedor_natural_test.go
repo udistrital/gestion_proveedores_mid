@@ -60,6 +60,9 @@ func peticionConAuthorization(t *testing.T, metodo, ruta, cuerpo, authorization 
 	r.Header.Set("Content-Type", "application/json")
 	if authorization != "" {
 		r.Header.Set("Authorization", authorization)
+		// En ejecución, el middleware auditoria de utils_oas deja el token en el
+		// contexto; aquí no está registrado y se simula.
+		r = r.WithContext(context.WithValue(r.Context(), "Authorization", authorization))
 	}
 	w := httptest.NewRecorder()
 	beego.BeeApp.Handlers.ServeHTTP(w, r)
