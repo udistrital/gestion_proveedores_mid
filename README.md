@@ -18,7 +18,6 @@ Configurar antes de ejecutar (ver también `.env.example` y `conf/app.conf`).
 # API
 GESTION_PROVEEDORES_MID_HTTP_PORT=[puerto de la API]
 GESTION_PROVEEDORES_MID_RUN_MODE=[dev|prod, por defecto prod]
-CORS_ALLOWED_ORIGINS=[orígenes permitidos separados por coma, opcional]
 PARAMETER_STORE=[ambiente en AWS Parameter Store, lo usa X-Ray; opcional en local]
 
 # Servicios consumidos

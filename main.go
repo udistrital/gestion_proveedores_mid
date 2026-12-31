@@ -140,8 +140,13 @@ func main() {
 // agrega los encabezados CORS a las respuestas del MID. Debe ejecutarse antes
 // del router para que un OPTIONS no termine en 404.
 func configurarCORS() {
+	origenes := []string{"*.udistrital.edu.co"}
+	if beego.BConfig.RunMode == beego.DEV {
+		origenes = []string{"*"}
+	}
+
 	beego.InsertFilter("*", beego.BeforeRouter, cors.Allow(&cors.Options{
-		AllowOrigins: config.CORSAllowedOrigins(beego.BConfig.RunMode, config.Valor("CORS_ALLOWED_ORIGINS")),
+		AllowOrigins: origenes,
 		AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders: []string{
 			"Accept",
