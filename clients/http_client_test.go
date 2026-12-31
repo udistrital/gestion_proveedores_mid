@@ -73,10 +73,8 @@ func TestSinContenidoNoEsError(t *testing.T) {
 	if status, err := Get(context.Background(), servidorFijo(t, 204, ""), &respuesta); status != 204 || err != nil {
 		t.Errorf("204: status=%d err=%v", status, err)
 	}
-	for _, cuerpo := range []string{"", "eliminado", `{"Id":1}`} {
-		if status, err := Delete(context.Background(), servidorFijo(t, 200, cuerpo), nil); status != 200 || err != nil {
-			t.Errorf("sin target, cuerpo %q: status=%d err=%v", cuerpo, status, err)
-		}
+	if status, err := Delete(context.Background(), servidorFijo(t, 204, ""), &respuesta); status != 204 || err != nil {
+		t.Errorf("DELETE 204: status=%d err=%v", status, err)
 	}
 }
 

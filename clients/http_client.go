@@ -29,8 +29,8 @@ func Get(
 	url string,
 	target any,
 ) (int, error) {
-	status, err := request.GetWithContext(ctx, url, destino(target))
-	return status, traducirError(status, target, err)
+	status, err := request.GetWithContext(ctx, url, target)
+	return status, traducirError(status, err)
 }
 
 // Post envía un cuerpo JSON mediante POST.
@@ -40,8 +40,8 @@ func Post(
 	body any,
 	target any,
 ) (int, error) {
-	status, err := request.PostWithContext(ctx, url, body, destino(target))
-	return status, traducirError(status, target, err)
+	status, err := request.PostWithContext(ctx, url, body, target)
+	return status, traducirError(status, err)
 }
 
 // Put envía un cuerpo JSON mediante PUT.
@@ -51,8 +51,8 @@ func Put(
 	body any,
 	target any,
 ) (int, error) {
-	status, err := request.PutWithContext(ctx, url, body, destino(target))
-	return status, traducirError(status, target, err)
+	status, err := request.PutWithContext(ctx, url, body, target)
+	return status, traducirError(status, err)
 }
 
 // Delete realiza una petición DELETE.
@@ -61,28 +61,19 @@ func Delete(
 	url string,
 	target any,
 ) (int, error) {
-	status, err := request.DeleteWithContext(ctx, url, destino(target))
-	return status, traducirError(status, target, err)
-}
-
-// destino devuelve dónde decodificar la respuesta. La librería siempre
-// decodifica, así que un target nil se reemplaza por uno descartable.
-func destino(target any) any {
-	if target == nil {
-		return new(any)
-	}
-	return target
+	status, err := request.DeleteWithContext(ctx, url, target)
+	return status, traducirError(status, err)
 }
 
 // traducirError lleva el error de utils_oas/request al contrato del MID.
-func traducirError(status int, target any, err error) error {
+func traducirError(status int, err error) error {
 	if err == nil {
 		return nil
 	}
 
 	if errors.Is(err, request.ErrResponseDecode) {
-		// Sin target o sin contenido no hay respuesta que interpretar.
-		if target == nil || status == http.StatusNoContent {
+		// Sin contenido no hay respuesta que interpretar.
+		if status == http.StatusNoContent {
 			return nil
 		}
 		return fmt.Errorf("no se pudo interpretar la respuesta JSON: %w", err)

@@ -323,7 +323,8 @@ func (r *EntityWriteResolver) Eliminar(
 	if idRegistro <= 0 {
 		return errors.New("write-resolver: el registro a eliminar no tiene un Id válido")
 	}
-	if _, err := clients.Delete(ctx, fmt.Sprintf("%s%s/%d", base, endpoint, idRegistro), nil); err != nil {
+	var resp any
+	if _, err := clients.Delete(ctx, fmt.Sprintf("%s%s/%d", base, endpoint, idRegistro), &resp); err != nil {
 		return fmt.Errorf("write-resolver: eliminación falló: %w", err)
 	}
 	return nil
