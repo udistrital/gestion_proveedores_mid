@@ -34,6 +34,18 @@ type ProveedorCuentaBancariaController struct {
 }
 
 // Post registra o continúa la cuenta bancaria. El TerceroId viaja en el body.
+// @Title Post
+// @Description Registra o actualiza la cuenta bancaria y el contacto de pago (dominio 3)
+// @Param body body models.RegistroCuentaBancaria true "cuerpo del registro, con TerceroId"
+// @Success 201 {object} models.CuentaBancariaData
+// @Success 200 {object} models.CuentaBancariaData
+// @Success 206 {object} models.CuentaBancariaData
+// @Failure 400 petición inválida
+// @Failure 404 tercero o proveedor inexistente
+// @Failure 409 conflicto
+// @Failure 502 dependencia no disponible
+// @Failure 504 tiempo de espera agotado
+// @router /cuenta-bancaria [post]
 func (c *ProveedorCuentaBancariaController) Post() {
 	var entrada models.RegistroCuentaBancaria
 	if !decodificarCuerpo(&c.Controller, &entrada) {
@@ -48,6 +60,19 @@ func (c *ProveedorCuentaBancariaController) Post() {
 }
 
 // Put actualiza la cuenta bancaria. El TerceroId va al final de la ruta.
+// @Title Put
+// @Description Actualiza la cuenta bancaria y el contacto de pago (dominio 3)
+// @Param terceroId path int true "Id del tercero"
+// @Param body body models.RegistroCuentaBancaria true "cuerpo de la actualización"
+// @Success 200 {object} models.CuentaBancariaData
+// @Success 201 {object} models.CuentaBancariaData
+// @Success 206 {object} models.CuentaBancariaData
+// @Failure 400 petición inválida
+// @Failure 404 tercero o proveedor inexistente
+// @Failure 409 conflicto
+// @Failure 502 dependencia no disponible
+// @Failure 504 tiempo de espera agotado
+// @router /cuenta-bancaria/{terceroId} [put]
 func (c *ProveedorCuentaBancariaController) Put() {
 	terceroID, ok := leerTerceroID(&c.Controller)
 	if !ok {

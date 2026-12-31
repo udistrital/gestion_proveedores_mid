@@ -1,129 +1,1094 @@
 swagger: "2.0"
 info:
-  title: beego Test API
+  title: gestion_proveedores_mid
   description: |
-    beego has a very cool tools to autogenerate documents for your API
+    API MID de gestión de proveedores (Ágora): registro, caracterización, cuenta bancaria y consulta. Las respuestas llegan en el sobre Success, Status, Message y Data; los esquemas de respuesta describen el contenido de Data
   version: 1.0.0
-  termsOfService: http://beego.me/
   contact:
-    email: astaxie@gmail.com
+    email: computo@udistrital.edu.co
   license:
-    name: Apache 2.0
-    url: http://www.apache.org/licenses/LICENSE-2.0.html
+    name: GPL-3.0
+    url: https://www.gnu.org/licenses/gpl-3.0.html
 basePath: /v1
 paths:
-  /object/:
-    get:
-      tags:
-      - object
-      description: |-
-        get all objects
-        <br>
-      operationId: ObjectController.GetAll
-      responses:
-        "200":
-          description: ""
-          schema:
-            $ref: '#/definitions/models.Object'
-        "403":
-          description: :objectId is empty
+  /proveedores/consulta:
     post:
       tags:
-      - object
+      - proveedores
       description: |-
-        create object
+        Consulta un proveedor por TerceroId, ProveedorId o documento
         <br>
-      operationId: ObjectController.Create
+      operationId: ConsultaProveedorController.Post
       parameters:
       - in: body
         name: body
-        description: The object content
+        description: criterio de búsqueda
         required: true
         schema:
-          $ref: '#/definitions/models.Object'
+          $ref: '#/definitions/models.ConsultaProveedorRequest'
       responses:
         "200":
-          description: '{string} models.Object.Id'
-        "403":
-          description: body is empty
-  /object/{objectId}:
-    get:
+          description: proveedor con las secciones solicitadas en Fields
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero o proveedor inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+        "504":
+          description: tiempo de espera agotado
+  /proveedores/cuenta-bancaria:
+    post:
       tags:
-      - object
+      - proveedores
       description: |-
-        find object by objectid
+        Registra o actualiza la cuenta bancaria y el contacto de pago (dominio 3)
         <br>
-      operationId: ObjectController.Get
+      operationId: ProveedorCuentaBancariaController.Post
       parameters:
-      - in: path
-        name: objectId
-        description: the objectid you want to get
+      - in: body
+        name: body
+        description: cuerpo del registro, con TerceroId
         required: true
-        type: string
+        schema:
+          $ref: '#/definitions/models.RegistroCuentaBancaria'
       responses:
         "200":
           description: ""
           schema:
-            $ref: '#/definitions/models.Object'
-        "403":
-          description: :objectId is empty
+            $ref: '#/definitions/models.CuentaBancariaData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CuentaBancariaData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CuentaBancariaData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero o proveedor inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+        "504":
+          description: tiempo de espera agotado
+  /proveedores/cuenta-bancaria/{terceroId}:
     put:
       tags:
-      - object
+      - proveedores
       description: |-
-        update the object
+        Actualiza la cuenta bancaria y el contacto de pago (dominio 3)
         <br>
-      operationId: ObjectController.Update
+      operationId: ProveedorCuentaBancariaController.Put
       parameters:
       - in: path
-        name: objectId
-        description: The objectid you want to update
+        name: terceroId
+        description: Id del tercero
         required: true
-        type: string
+        type: integer
+        format: int64
       - in: body
         name: body
-        description: The body
+        description: cuerpo de la actualización
         required: true
         schema:
-          $ref: '#/definitions/models.Object'
+          $ref: '#/definitions/models.RegistroCuentaBancaria'
       responses:
         "200":
           description: ""
           schema:
-            $ref: '#/definitions/models.Object'
-        "403":
-          description: :objectId is empty
-    delete:
+            $ref: '#/definitions/models.CuentaBancariaData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CuentaBancariaData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CuentaBancariaData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero o proveedor inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+        "504":
+          description: tiempo de espera agotado
+  /proveedores/juridica:
+    post:
       tags:
-      - object
+      - proveedores
       description: |-
-        delete the object
+        Registra o actualiza tercero y datos_identificacion (dominio 1 jurídica)
         <br>
-      operationId: ObjectController.Delete
+      operationId: ProveedorJuridicoController.Post
       parameters:
-      - in: path
-        name: objectId
-        description: The objectId you want to delete
+      - in: body
+        name: body
+        description: cuerpo del registro
         required: true
-        type: string
+        schema:
+          $ref: '#/definitions/models.RegistroTerceroJuridico'
       responses:
         "200":
-          description: '{string} delete success!'
-        "403":
-          description: objectId is empty
-definitions:
-  models.Object:
-    title: Object
-    type: object
-    properties:
-      ObjectId:
-        type: string
-      PlayerName:
-        type: string
-      Score:
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "400":
+          description: petición inválida
+        "409":
+          description: conflicto de tipo o documento
+        "502":
+          description: dependencia no disponible
+  /proveedores/juridica/{terceroId}:
+    put:
+      tags:
+      - proveedores
+      description: |-
+        Actualiza tercero y datos_identificacion (dominio 1 jurídica)
+        <br>
+      operationId: ProveedorJuridicoController.Put
+      parameters:
+      - in: path
+        name: terceroId
+        description: Id del tercero
+        required: true
         type: integer
         format: int64
-tags:
-- name: object
-  description: |
-    Operations about object
+      - in: body
+        name: body
+        description: cuerpo de la actualización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroTerceroJuridico'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero inexistente
+        "409":
+          description: conflicto de tipo o documento
+        "502":
+          description: dependencia no disponible
+  /proveedores/juridica/caracterizacion:
+    post:
+      tags:
+      - proveedores
+      description: |-
+        Registra o actualiza la caracterización de persona jurídica (dominio 2)
+        <br>
+      operationId: CaracterizacionJuridicaController.Post
+      parameters:
+      - in: body
+        name: body
+        description: cuerpo de la caracterización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroCaracterizacionJuridica'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+  /proveedores/juridica/caracterizacion/{terceroId}:
+    put:
+      tags:
+      - proveedores
+      description: |-
+        Actualiza la caracterización de persona jurídica (dominio 2)
+        <br>
+      operationId: CaracterizacionJuridicaController.Put
+      parameters:
+      - in: path
+        name: terceroId
+        description: Id del tercero
+        required: true
+        type: integer
+        format: int64
+      - in: body
+        name: body
+        description: cuerpo de la caracterización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroCaracterizacionJuridica'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero o proveedor inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+  /proveedores/juridica/caracterizacion/proveedor/{proveedorId}:
+    put:
+      tags:
+      - proveedores
+      description: |-
+        Actualiza la caracterización de persona jurídica por ProveedorId (dominio 2)
+        <br>
+      operationId: CaracterizacionJuridicaController.PutPorProveedor
+      parameters:
+      - in: path
+        name: proveedorId
+        description: Id del proveedor
+        required: true
+        type: integer
+        format: int64
+      - in: body
+        name: body
+        description: cuerpo de la caracterización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroCaracterizacionJuridica'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionJuridicaData'
+        "400":
+          description: petición inválida
+        "404":
+          description: proveedor inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+  /proveedores/natural:
+    post:
+      tags:
+      - proveedores
+      description: |-
+        Registra o actualiza tercero y datos_identificacion (dominio 1)
+        <br>
+      operationId: ProveedorNaturalController.Post
+      parameters:
+      - in: body
+        name: body
+        description: cuerpo del registro
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroTerceroNatural'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "400":
+          description: petición inválida
+        "409":
+          description: conflicto de tipo o documento
+        "502":
+          description: dependencia no disponible
+  /proveedores/natural/{terceroId}:
+    put:
+      tags:
+      - proveedores
+      description: |-
+        Actualiza tercero y datos_identificacion (dominio 1)
+        <br>
+      operationId: ProveedorNaturalController.Put
+      parameters:
+      - in: path
+        name: terceroId
+        description: Id del tercero
+        required: true
+        type: integer
+        format: int64
+      - in: body
+        name: body
+        description: cuerpo de la actualización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroTerceroNatural'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RegistroTerceroData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero inexistente
+        "409":
+          description: conflicto de tipo o documento
+        "502":
+          description: dependencia no disponible
+  /proveedores/natural/caracterizacion:
+    post:
+      tags:
+      - proveedores
+      description: |-
+        Registra o actualiza la caracterización de persona natural (dominio 2)
+        <br>
+      operationId: CaracterizacionNaturalController.Post
+      parameters:
+      - in: body
+        name: body
+        description: cuerpo de la caracterización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroCaracterizacionNatural'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+  /proveedores/natural/caracterizacion/{terceroId}:
+    put:
+      tags:
+      - proveedores
+      description: |-
+        Actualiza la caracterización de persona natural (dominio 2)
+        <br>
+      operationId: CaracterizacionNaturalController.Put
+      parameters:
+      - in: path
+        name: terceroId
+        description: Id del tercero
+        required: true
+        type: integer
+        format: int64
+      - in: body
+        name: body
+        description: cuerpo de la caracterización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroCaracterizacionNatural'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "400":
+          description: petición inválida
+        "404":
+          description: tercero o proveedor inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+  /proveedores/natural/caracterizacion/proveedor/{proveedorId}:
+    put:
+      tags:
+      - proveedores
+      description: |-
+        Actualiza la caracterización de persona natural por ProveedorId (dominio 2)
+        <br>
+      operationId: CaracterizacionNaturalController.PutPorProveedor
+      parameters:
+      - in: path
+        name: proveedorId
+        description: Id del proveedor
+        required: true
+        type: integer
+        format: int64
+      - in: body
+        name: body
+        description: cuerpo de la caracterización
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegistroCaracterizacionNatural'
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "201":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "206":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.CaracterizacionNaturalData'
+        "400":
+          description: petición inválida
+        "404":
+          description: proveedor inexistente
+        "409":
+          description: conflicto
+        "502":
+          description: dependencia no disponible
+definitions:
+  models.ActividadEconomicaProveedorInput:
+    title: ActividadEconomicaProveedorInput
+    type: object
+    properties:
+      ActividadEconomicaId:
+        type: integer
+        format: int64
+      Activo:
+        type: boolean
+      Id:
+        type: integer
+        format: int64
+  models.CaracterizacionJuridicaData:
+    title: CaracterizacionJuridicaData
+    type: object
+    properties:
+      ActividadEconomicaProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      Contacto:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      InfoComplementariaTercero:
+        type: array
+        items:
+          $ref: '#/definitions/models.InfoComplementariaTerceroRegistrada'
+      PerfilProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      Proveedor:
+        $ref: '#/definitions/models.any'
+      ProveedorId:
+        type: integer
+        format: int64
+      ProveedorJuridico:
+        $ref: '#/definitions/models.any'
+      Representacion:
+        $ref: '#/definitions/models.EntidadId'
+      Representante:
+        $ref: '#/definitions/models.any'
+      Resultado:
+        $ref: '#/definitions/models.Resultado'
+      TerceroId:
+        type: integer
+        format: int64
+  models.CaracterizacionNaturalData:
+    title: CaracterizacionNaturalData
+    type: object
+    properties:
+      ActividadEconomicaProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      Contacto:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      InfoComplementariaTercero:
+        type: array
+        items:
+          $ref: '#/definitions/models.InfoComplementariaTerceroRegistrada'
+      PerfilProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      Proveedor:
+        $ref: '#/definitions/models.any'
+      ProveedorId:
+        type: integer
+        format: int64
+      ProveedorNatural:
+        $ref: '#/definitions/models.any'
+      Resultado:
+        $ref: '#/definitions/models.Resultado'
+      TerceroId:
+        type: integer
+        format: int64
+  models.ConsultaProveedorRequest:
+    title: ConsultaProveedorRequest
+    type: object
+    properties:
+      Fields:
+        type: array
+        items:
+          type: string
+      Numero:
+        type: string
+      ProveedorId:
+        type: integer
+        format: int64
+      TerceroId:
+        type: integer
+        format: int64
+      TipoDocumentoId:
+        type: integer
+        format: int64
+  models.ContactoPagoInput:
+    title: ContactoPagoInput
+    type: object
+    properties:
+      CodigoTipoCanalContacto:
+        type: string
+      Extension:
+        type: string
+      NombreContacto:
+        type: string
+      TipoCanalContactoId:
+        type: integer
+        format: int64
+      ValorEspecifico:
+        type: string
+  models.ContactoProveedorInput:
+    title: ContactoProveedorInput
+    type: object
+    properties:
+      Activo:
+        type: boolean
+      Extension:
+        type: string
+      Id:
+        type: integer
+        format: int64
+      NombreContacto:
+        type: string
+      Proposito:
+        type: string
+      TipoCanalContactoId:
+        type: integer
+        format: int64
+      ValorEspecifico:
+        type: string
+  models.CuentaBancariaData:
+    title: CuentaBancariaData
+    type: object
+    properties:
+      ContactoPagoId:
+        type: integer
+        format: int64
+      CuentaBancaria:
+        type: array
+        items:
+          $ref: '#/definitions/models.CuentaBancariaRegistrada'
+      InfoComplementariaTercero:
+        type: array
+        items:
+          $ref: '#/definitions/models.InfoComplementariaTerceroRegistrada'
+      ProveedorId:
+        type: integer
+        format: int64
+      Resultado:
+        $ref: '#/definitions/models.Resultado'
+      TerceroId:
+        type: integer
+        format: int64
+  models.CuentaBancariaInput:
+    title: CuentaBancariaInput
+    type: object
+    properties:
+      Activo:
+        type: boolean
+      CiudadAperturaId:
+        type: integer
+        format: int64
+      CodigoEntidadBancaria:
+        type: string
+      CodigoTipoCuenta:
+        type: string
+      ContactoId:
+        type: integer
+        format: int64
+      EntidadBancariaId:
+        type: integer
+        format: int64
+      EsPrincipal:
+        type: boolean
+      Id:
+        type: integer
+        format: int64
+      MontoCapitalAutorizado:
+        type: number
+        format: double
+      NombreTitular:
+        type: string
+      NumeroCuenta:
+        type: string
+      TipoCuentaId:
+        type: integer
+        format: int64
+  models.CuentaBancariaRegistrada:
+    title: CuentaBancariaRegistrada
+    type: object
+    properties:
+      CiudadAperturaId:
+        type: integer
+        format: int64
+      CodigoEntidadBancaria:
+        type: string
+      CodigoTipoCuenta:
+        type: string
+      ContactoId:
+        type: integer
+        format: int64
+      EntidadBancariaId:
+        type: integer
+        format: int64
+      EsPrincipal:
+        type: boolean
+      Id:
+        type: integer
+        format: int64
+      MontoCapitalAutorizado:
+        type: number
+        format: double
+      NombreTitular:
+        type: string
+      NumeroCuenta:
+        type: string
+      TipoCuentaId:
+        type: integer
+        format: int64
+  models.DatosBasicosJuridico:
+    title: DatosBasicosJuridico
+    type: object
+    properties:
+      LugarOrigen:
+        type: integer
+        format: int64
+      RazonSocial:
+        type: string
+      TipoContribuyenteId:
+        type: integer
+        format: int64
+  models.DatosBasicosTercero:
+    title: DatosBasicosTercero
+    type: object
+    properties:
+      FechaNacimiento:
+        type: string
+        format: datetime
+      LugarOrigen:
+        type: integer
+        format: int64
+      PrimerApellido:
+        type: string
+      PrimerNombre:
+        type: string
+      SegundoApellido:
+        type: string
+      SegundoNombre:
+        type: string
+      TipoContribuyenteId:
+        type: integer
+        format: int64
+  models.DatosIdentificacionTercero:
+    title: DatosIdentificacionTercero
+    type: object
+    properties:
+      CiudadExpedicion:
+        type: integer
+        format: int64
+      DigitoVerificacion:
+        type: number
+        format: double
+      FechaExpedicion:
+        type: string
+        format: datetime
+      Numero:
+        type: string
+      TipoDocumentoId:
+        type: integer
+        format: int64
+  models.EntidadId:
+    title: EntidadId
+    type: object
+    properties:
+      Entidad:
+        type: string
+      Id:
+        type: integer
+        format: int64
+  models.InfoComplementariaTerceroInput:
+    title: InfoComplementariaTerceroInput
+    type: object
+    properties:
+      CodigoGrupoInfoComplementaria:
+        type: string
+      CodigoInfoComplementaria:
+        type: string
+      Dato:
+        type: object
+      Id:
+        type: integer
+        format: int64
+      InfoComplementariaId:
+        type: integer
+        format: int64
+      InfoComplementariaTerceroPadreId:
+        type: integer
+        format: int64
+  models.InfoComplementariaTerceroRegistrada:
+    title: InfoComplementariaTerceroRegistrada
+    type: object
+    properties:
+      CodigoGrupoInfoComplementaria:
+        type: string
+      CodigoInfoComplementaria:
+        type: string
+      Dato:
+        $ref: '#/definitions/models.any'
+      Id:
+        type: integer
+        format: int64
+      InfoComplementariaId:
+        type: integer
+        format: int64
+      InfoComplementariaTerceroPadreId:
+        type: integer
+        format: int64
+  models.PerfilProveedorInput:
+    title: PerfilProveedorInput
+    type: object
+    properties:
+      Activo:
+        type: boolean
+      CodigoPerfil:
+        type: string
+      Id:
+        type: integer
+        format: int64
+      PerfilId:
+        type: integer
+        format: int64
+  models.ProveedorJuridicoInput:
+    title: ProveedorJuridicoInput
+    type: object
+    properties:
+      AgenteRetenedor:
+        type: boolean
+      CiudadOrigenId:
+        type: integer
+        format: int64
+      CodigoPostal:
+        type: string
+      CodigoProcedencia:
+        type: string
+      CodigoRegimenContributivo:
+        type: string
+      CodigoTipoConformacion:
+        type: string
+      ExclusividadProducto:
+        type: boolean
+      PaisOrigenId:
+        type: integer
+        format: int64
+      ProcedenciaEmpresaId:
+        type: integer
+        format: int64
+      Pyme:
+        type: boolean
+      RegimenContributivo:
+        type: integer
+        format: int64
+      RegistroMercantil:
+        type: boolean
+      ResponsableIca:
+        type: boolean
+      ResponsableIva:
+        type: boolean
+      SujetoRetencion:
+        type: boolean
+      TipoConformacionId:
+        type: integer
+        format: int64
+  models.ProveedorNaturalInput:
+    title: ProveedorNaturalInput
+    type: object
+    properties:
+      Cargo:
+        type: string
+      DependienteConyuge:
+        type: boolean
+      DependienteHijoMas23Discapacitado:
+        type: boolean
+      DependienteHijoMejorEdad:
+        type: boolean
+      DependienteHijoMenos23Estudiando:
+        type: boolean
+      DependientePadreOHermano:
+        type: boolean
+      ExperienciaLaboral:
+        type: integer
+        format: int64
+      ExperienciaProfesional:
+        type: integer
+        format: int64
+      InteresViviendaAfc:
+        type: number
+        format: double
+      MedicinaPrepagada:
+        type: boolean
+      PaisNacimientoId:
+        type: integer
+        format: int64
+      PensionVoluntaria:
+        type: boolean
+      Pensionado:
+        type: boolean
+      ResideColombia:
+        type: boolean
+      ResponsableIva:
+        type: boolean
+      ValorAfc:
+        type: number
+        format: double
+      ValorPensionVoluntaria:
+        type: number
+        format: double
+      ValorUvtPrepagada:
+        type: number
+        format: double
+  models.RegistroCaracterizacionJuridica:
+    title: RegistroCaracterizacionJuridica
+    type: object
+    properties:
+      ActividadEconomicaProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.ActividadEconomicaProveedorInput'
+      Consentimiento:
+        type: boolean
+      Contacto:
+        type: array
+        items:
+          $ref: '#/definitions/models.ContactoProveedorInput'
+      DescripcionPortafolio:
+        type: string
+      InfoComplementariaTercero:
+        type: array
+        items:
+          $ref: '#/definitions/models.InfoComplementariaTerceroInput'
+      PerfilProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.PerfilProveedorInput'
+      ProveedorJuridico:
+        $ref: '#/definitions/models.ProveedorJuridicoInput'
+      Representante:
+        $ref: '#/definitions/models.RepresentanteInput'
+      TerceroId:
+        type: integer
+        format: int64
+  models.RegistroCaracterizacionNatural:
+    title: RegistroCaracterizacionNatural
+    type: object
+    properties:
+      ActividadEconomicaProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.ActividadEconomicaProveedorInput'
+      Consentimiento:
+        type: boolean
+      Contacto:
+        type: array
+        items:
+          $ref: '#/definitions/models.ContactoProveedorInput'
+      DescripcionPortafolio:
+        type: string
+      InfoComplementariaTercero:
+        type: array
+        items:
+          $ref: '#/definitions/models.InfoComplementariaTerceroInput'
+      PerfilProveedor:
+        type: array
+        items:
+          $ref: '#/definitions/models.PerfilProveedorInput'
+      ProveedorNatural:
+        $ref: '#/definitions/models.ProveedorNaturalInput'
+      TerceroId:
+        type: integer
+        format: int64
+  models.RegistroCuentaBancaria:
+    title: RegistroCuentaBancaria
+    type: object
+    properties:
+      AutorizacionGiro:
+        type: boolean
+      ContactoPago:
+        $ref: '#/definitions/models.ContactoPagoInput'
+      CuentaBancaria:
+        type: array
+        items:
+          $ref: '#/definitions/models.CuentaBancariaInput'
+      TerceroId:
+        type: integer
+        format: int64
+      TipoConformacionCuenta:
+        type: string
+  models.RegistroTerceroData:
+    title: RegistroTerceroData
+    type: object
+    properties:
+      DatosBasicos:
+        $ref: '#/definitions/models.any'
+      DatosIdentificacion:
+        $ref: '#/definitions/models.any'
+      DatosIdentificacionId:
+        type: integer
+        format: int64
+      Resultado:
+        $ref: '#/definitions/models.Resultado'
+      TerceroId:
+        type: integer
+        format: int64
+  models.RegistroTerceroJuridico:
+    title: RegistroTerceroJuridico
+    type: object
+    properties:
+      DatosBasicos:
+        $ref: '#/definitions/models.DatosBasicosJuridico'
+      DatosIdentificacion:
+        $ref: '#/definitions/models.DatosIdentificacionTercero'
+  models.RegistroTerceroNatural:
+    title: RegistroTerceroNatural
+    type: object
+    properties:
+      DatosBasicos:
+        $ref: '#/definitions/models.DatosBasicosTercero'
+      DatosIdentificacion:
+        $ref: '#/definitions/models.DatosIdentificacionTercero'
+  models.RepresentanteInput:
+    title: RepresentanteInput
+    type: object
+    properties:
+      CargoId:
+        type: integer
+        format: int64
+      CodigoCargo:
+        type: string
+      CodigoTipoDocumento:
+        type: string
+      Numero:
+        type: string
+      PrimerApellido:
+        type: string
+      PrimerNombre:
+        type: string
+      RepresentanteId:
+        type: integer
+        format: int64
+      SegundoApellido:
+        type: string
+      SegundoNombre:
+        type: string
+      TipoDocumentoId:
+        type: integer
+        format: int64
+  models.Resultado:
+    title: Resultado
+    type: object
+    properties:
+      Actualizados:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      Creados:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+      Reutilizados:
+        type: array
+        items:
+          $ref: '#/definitions/models.EntidadId'
+  models.any:
+    title: any
+    type: object
