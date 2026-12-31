@@ -12,7 +12,7 @@ import (
 
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 const (
@@ -65,7 +65,7 @@ type RepresentanteCatalogos interface {
 // CaracterizacionJuridicaResult agrupa los datos materializados y los avisos.
 type CaracterizacionJuridicaResult struct {
 	Data    models.CaracterizacionJuridicaData
-	Avisos  []responses.RelationError
+	Avisos  []utils.RelationError
 	Parcial bool
 }
 
@@ -191,7 +191,7 @@ type planCaracterizacionJuridica struct {
 	actividades    []models.ActividadEconomicaProveedorInput
 	descripcion    *string
 	consentimiento *bool
-	avisos         []responses.RelationError
+	avisos         []utils.RelationError
 }
 
 // Registrar ejecuta el upsert parcial de la caracterización jurídica.
@@ -488,7 +488,7 @@ func (s CaracterizacionJuridicaService) resolverProveedor(
 	terceroID int64,
 	verb string,
 	plan planCaracterizacionJuridica,
-) (map[string]any, string, []responses.RelationError, error) {
+) (map[string]any, string, []utils.RelationError, error) {
 	filtros := url.Values{
 		"query": {fmt.Sprintf("TerceroId:%d", terceroID)},
 		"limit": {"10"},
@@ -618,7 +618,7 @@ func (s CaracterizacionJuridicaService) preparar(
 			return plan, err
 		}
 		if preparado.ambiguo {
-			plan.avisos = append(plan.avisos, responses.RelationError{
+			plan.avisos = append(plan.avisos, utils.RelationError{
 				Path:    "InfoComplementariaTercero",
 				Service: "terceros_crud",
 				Message: fmt.Sprintf("El código %q del grupo %q tiene varias coincidencias activas; se usó la de menor Id", preparado.codigo, preparado.codigoGrupo),
@@ -778,7 +778,7 @@ func (s CaracterizacionJuridicaService) preparar(
 func (s CaracterizacionJuridicaService) prepararCargoRepresentante(
 	ctx context.Context,
 	representante *planRepresentante,
-) (planInfoComplementaria, *responses.RelationError, error) {
+) (planInfoComplementaria, *utils.RelationError, error) {
 	detalle, ok, err := s.Base.Catalogos.ResolverInfoComplementaria(
 		ctx, "CARGO_REPRESENTANTE", s.GrupoProveedorJuridico,
 	)
@@ -789,9 +789,9 @@ func (s CaracterizacionJuridicaService) prepararCargoRepresentante(
 		return planInfoComplementaria{}, nil, errorCaracterizacion(500,
 			"No está configurado el campo CARGO_REPRESENTANTE en el grupo "+s.GrupoProveedorJuridico, nil)
 	}
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if detalle.Ambiguo {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "InfoComplementariaTercero",
 			Service: "terceros_crud",
 			Message: "El código CARGO_REPRESENTANTE tiene varias coincidencias activas; se usó la de menor Id",
@@ -819,12 +819,12 @@ func (s CaracterizacionJuridicaService) prepararCargoRepresentante(
 func (s CaracterizacionJuridicaService) prepararRepresentante(
 	ctx context.Context,
 	in *models.RepresentanteInput,
-) (*planRepresentante, []responses.RelationError, error) {
+) (*planRepresentante, []utils.RelationError, error) {
 	if in == nil {
 		return nil, nil, nil
 	}
 
-	var avisos []responses.RelationError
+	var avisos []utils.RelationError
 	if in.RepresentanteId != nil && *in.RepresentanteId <= 0 {
 		return nil, nil, errorCaracterizacion(400,
 			"Representante.RepresentanteId debe ser un entero positivo", nil)
@@ -859,7 +859,7 @@ func (s CaracterizacionJuridicaService) prepararRepresentante(
 	var tipoDocumentoID int64
 	var codigoDocumento string
 	if tieneCodigoDoc || tieneTipoDocID {
-		var avisoDoc *responses.RelationError
+		var avisoDoc *utils.RelationError
 		tipoDocumentoID, codigoDocumento, avisoDoc, err = s.resolverTipoDocumentoRepresentante(ctx, in)
 		if err != nil {
 			return nil, nil, err
@@ -999,10 +999,10 @@ func (s CaracterizacionJuridicaService) prepararRepresentante(
 func (s CaracterizacionJuridicaService) resolverTipoDocumentoRepresentante(
 	ctx context.Context,
 	in *models.RepresentanteInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	var tipoID int64
 	var codigo string
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if in.CodigoTipoDocumento != nil && strings.TrimSpace(*in.CodigoTipoDocumento) != "" {
 		codigo = strings.ToUpper(strings.TrimSpace(*in.CodigoTipoDocumento))
 		if codigo == "PA" {
@@ -1017,7 +1017,7 @@ func (s CaracterizacionJuridicaService) resolverTipoDocumentoRepresentante(
 				fmt.Sprintf("Representante.CodigoTipoDocumento %q no existe o está inactivo", codigo), nil)
 		}
 		if ambiguo {
-			aviso = &responses.RelationError{
+			aviso = &utils.RelationError{
 				Path:    "Representante",
 				Service: "terceros_crud",
 				Message: fmt.Sprintf("El tipo de documento %q tiene varias coincidencias activas; se usó la de menor Id", codigo),
@@ -1051,7 +1051,7 @@ func (s CaracterizacionJuridicaService) resolverTipoDocumentoRepresentante(
 func (s CaracterizacionJuridicaService) resolverCargoRepresentante(
 	ctx context.Context,
 	in *models.RepresentanteInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	tieneID := in.CargoId != nil && *in.CargoId > 0
 	tieneCodigo := in.CodigoCargo != nil && strings.TrimSpace(*in.CodigoCargo) != ""
 	if !tieneID && !tieneCodigo {
@@ -1061,7 +1061,7 @@ func (s CaracterizacionJuridicaService) resolverCargoRepresentante(
 
 	var cargoID int64
 	var codigo string
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if tieneCodigo {
 		codigo = strings.TrimSpace(*in.CodigoCargo)
 		if contieneControl(codigo) {
@@ -1077,7 +1077,7 @@ func (s CaracterizacionJuridicaService) resolverCargoRepresentante(
 				fmt.Sprintf("Representante.CodigoCargo %q no existe, está inactivo o no pertenece al grupo %s", codigo, s.GrupoCargo), nil)
 		}
 		if detalle.Ambiguo {
-			aviso = &responses.RelationError{
+			aviso = &utils.RelationError{
 				Path:    "Representante",
 				Service: "terceros_crud",
 				Message: fmt.Sprintf("El cargo %q tiene varias coincidencias activas; se usó la de menor Id", codigo),
@@ -1172,7 +1172,7 @@ func (s CaracterizacionJuridicaService) proveedorNaturalActivo(
 func avisoNombreRepresentante(
 	tercero map[string]any,
 	in *models.RepresentanteInput,
-) *responses.RelationError {
+) *utils.RelationError {
 	proporcionado := nombreRepresentanteProporcionado(in)
 	if strings.TrimSpace(proporcionado) == "" {
 		return nil
@@ -1187,7 +1187,7 @@ func avisoNombreRepresentante(
 	if normalizarNombre(existente) == normalizarNombre(proporcionado) {
 		return nil
 	}
-	return &responses.RelationError{
+	return &utils.RelationError{
 		Path:    "Representante",
 		Service: "terceros_crud",
 		Message: "Los nombres enviados no coinciden con el tercero resuelto por documento; se usó el tercero del catálogo",
@@ -1237,11 +1237,11 @@ func normalizarNombre(valor string) string {
 func (s CaracterizacionJuridicaService) prepararProveedorJuridico(
 	ctx context.Context,
 	in *models.ProveedorJuridicoInput,
-) (*planProveedorJuridico, []responses.RelationError, error) {
+) (*planProveedorJuridico, []utils.RelationError, error) {
 	if in == nil {
 		return nil, nil, nil
 	}
-	var avisos []responses.RelationError
+	var avisos []utils.RelationError
 
 	tieneProcedencia := (in.ProcedenciaEmpresaId != nil && *in.ProcedenciaEmpresaId > 0) ||
 		(in.CodigoProcedencia != nil && strings.TrimSpace(*in.CodigoProcedencia) != "")
@@ -1370,10 +1370,10 @@ func (s CaracterizacionJuridicaService) prepararProveedorJuridico(
 func (s CaracterizacionJuridicaService) resolverProcedencia(
 	ctx context.Context,
 	in *models.ProveedorJuridicoInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	var id int64
 	var codigo string
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if in.CodigoProcedencia != nil && strings.TrimSpace(*in.CodigoProcedencia) != "" {
 		codigo = strings.TrimSpace(*in.CodigoProcedencia)
 		detalle, ok, err := s.Base.Catalogos.ResolverInfoComplementaria(ctx, codigo, s.GrupoProcedencia)
@@ -1385,7 +1385,7 @@ func (s CaracterizacionJuridicaService) resolverProcedencia(
 				fmt.Sprintf("ProveedorJuridico.CodigoProcedencia %q no existe, está inactivo o no pertenece al grupo %s", codigo, s.GrupoProcedencia), nil)
 		}
 		if detalle.Ambiguo {
-			aviso = &responses.RelationError{
+			aviso = &utils.RelationError{
 				Path:    "ProveedorJuridico",
 				Service: "terceros_crud",
 				Message: fmt.Sprintf("La procedencia %q tiene varias coincidencias activas; se usó la de menor Id", codigo),
@@ -1421,10 +1421,10 @@ func (s CaracterizacionJuridicaService) resolverParametroDeProveedor(
 	tipo string,
 	campoID string,
 	campoCodigo string,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	var resuelto int64
 	var codigoResuelto string
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if codigo != nil && strings.TrimSpace(*codigo) != "" {
 		codigoResuelto = strings.TrimSpace(*codigo)
 		encontrado, existe, ambiguo, err := s.Parametros.ResolverParametroPorCodigo(
@@ -1438,7 +1438,7 @@ func (s CaracterizacionJuridicaService) resolverParametroDeProveedor(
 				fmt.Sprintf("ProveedorJuridico.%s %q no existe o está inactivo para el tipo %s", campoCodigo, codigoResuelto, tipo), nil)
 		}
 		if ambiguo {
-			aviso = &responses.RelationError{
+			aviso = &utils.RelationError{
 				Path:    "ProveedorJuridico",
 				Service: "parametros_crud",
 				Message: fmt.Sprintf("El código %q del tipo %s tiene varias coincidencias activas; se usó la de menor Id", codigoResuelto, tipo),
@@ -1863,7 +1863,7 @@ func (s CaracterizacionJuridicaService) escribirRepresentacion(
 	terceroID int64,
 	proveedorID int64,
 	representante *planRepresentante,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	if representante == nil {
 		return 0, "", nil, nil
 	}

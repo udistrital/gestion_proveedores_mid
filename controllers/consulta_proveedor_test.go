@@ -7,8 +7,8 @@ import (
 
 	"github.com/udistrital/gestion_proveedores_mid/controllers"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
 	"github.com/udistrital/gestion_proveedores_mid/services"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 type lectorConsultaFake struct {
@@ -36,7 +36,7 @@ func TestPostConsultaProveedor(t *testing.T) {
 				Dominio1: true, Dominio2: true, Dominio3: true, Porcentaje: 100,
 			},
 		},
-		Avisos: []responses.RelationError{{
+		Avisos: []utils.RelationError{{
 			Path: "Proveedor", Kind: "ambiguous_match",
 		}},
 	}}

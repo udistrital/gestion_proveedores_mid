@@ -8,8 +8,6 @@ import (
 
 	"github.com/beego/beego/v2/core/logs"
 	beego "github.com/beego/beego/v2/server/web"
-
-	"github.com/udistrital/gestion_proveedores_mid/responses"
 )
 
 // Response es el formato de respuesta estándar de la OAS que devuelven los
@@ -47,7 +45,7 @@ type APIResponse struct {
 
 // MetaData agrupa los avisos del MID. Se omite cuando no hay avisos.
 type MetaData struct {
-	Errors []responses.RelationError `json:"Errors,omitempty"`
+	Errors []RelationError `json:"Errors,omitempty"`
 }
 
 // WriteSuccess escribe una respuesta exitosa con el envelope del MID.
@@ -64,7 +62,7 @@ func WriteSuccess(c *beego.Controller, status int, message string, data any) {
 
 // WriteSuccessWithWarnings escribe una respuesta exitosa e incluye los avisos
 // informativos (por ejemplo ambiguous_match) en MetaData.Errors.
-func WriteSuccessWithWarnings(c *beego.Controller, status int, message string, data any, avisos []responses.RelationError) {
+func WriteSuccessWithWarnings(c *beego.Controller, status int, message string, data any, avisos []RelationError) {
 	c.Ctx.Output.SetStatus(status)
 	resp := APIResponse{
 		Success: true,
@@ -81,7 +79,7 @@ func WriteSuccessWithWarnings(c *beego.Controller, status int, message string, d
 
 // WritePartial escribe una respuesta 206 conservando los IDs materializados y
 // publicando los avisos en MetaData.Errors.
-func WritePartial(c *beego.Controller, message string, data any, avisos []responses.RelationError) {
+func WritePartial(c *beego.Controller, message string, data any, avisos []RelationError) {
 	c.Ctx.Output.SetStatus(206)
 	c.Data["json"] = APIResponse{
 		Success:  false,

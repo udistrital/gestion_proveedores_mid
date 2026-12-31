@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/udistrital/gestion_proveedores_mid/config"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 // Verbos de escritura reconocidos por el motor. Determinan qué política por
@@ -139,7 +139,7 @@ type WriteResult struct {
 	// reconciliada, para permitir el reintento idempotente.
 	Data map[string]any
 	// Warnings son los avisos de relaciones toleradas no materializadas.
-	Warnings []responses.RelationError
+	Warnings []utils.RelationError
 }
 
 // errorFatalEscritura envuelve un error que aborta toda la cascada de escritura
@@ -178,7 +178,7 @@ type motorEscritura struct {
 	registry   WriteResolverRegistry
 	verb       string
 	onRelError string
-	warnings   []responses.RelationError
+	warnings   []utils.RelationError
 	// servicioRaiz es el servicio de la entidad raíz, para identificar sus fallos.
 	servicioRaiz string
 	// retenido guarda, por identidad de nodo, el estado recuperado en el pre-pass.
@@ -326,12 +326,12 @@ func writeObservado(
 // materialización de los hijos en el aviso que nombra el nodo donde se detuvo la
 // cascada. Devuelve false si err no es un aborto de escritura, caso en el que el
 // llamador debe propagarlo sin cambios.
-func avisoDeAbortoMidCascada(err error) (responses.RelationError, bool) {
+func avisoDeAbortoMidCascada(err error) (utils.RelationError, bool) {
 	fatal, ok := err.(*errorFatalEscritura)
 	if !ok {
-		return responses.RelationError{}, false
+		return utils.RelationError{}, false
 	}
-	return responses.RelationError{
+	return utils.RelationError{
 		Path:    fatal.path,
 		Service: fatal.servicio,
 		Message: "la cascada se detuvo en este nodo; se conserva lo ya materializado",
@@ -847,7 +847,7 @@ func (me *motorEscritura) prepassEliminar(
 	}
 	if registro == nil || registro["Id"] == nil {
 		me.retenido[claveNodo(nodo)] = nodoRetenido{omitido: true}
-		me.agregarAviso(responses.RelationError{
+		me.agregarAviso(utils.RelationError{
 			Path:    ruta,
 			Service: rel.RelatedService,
 			Message: "no hay registro que eliminar; la baja se omite",
@@ -1253,7 +1253,7 @@ func (me *motorEscritura) conciliarCampoDerivado(
 	// Entidad nueva con llave desactualizada: canonizar y avisar (sin exponer
 	// valores ni detalles del CRUD).
 	entidad[campoDerivado] = llaveAutoritativa
-	me.agregarAviso(responses.RelationError{
+	me.agregarAviso(utils.RelationError{
 		Path:    ruta,
 		Service: servicio,
 		Message: "se normalizó un campo relacional derivado con la llave autoritativa",
@@ -1292,7 +1292,7 @@ func (me *motorEscritura) manejarErrorRelacion(rel config.RelationConfig, rutaSt
 	if me.onRelError == config.OnRelationErrorFail {
 		return &errorFatalEscritura{path: rutaStr, servicio: rel.RelatedService, err: causa}
 	}
-	me.agregarAviso(responses.RelationError{
+	me.agregarAviso(utils.RelationError{
 		Path:    rutaStr,
 		Service: rel.RelatedService,
 		Message: "no se pudo materializar la relación; se conserva lo ya materializado",
@@ -1314,7 +1314,7 @@ func clasificarFalloDependencia(causa error) string {
 }
 
 // agregarAviso añade un aviso si no está duplicado por path+kind.
-func (me *motorEscritura) agregarAviso(aviso responses.RelationError) {
+func (me *motorEscritura) agregarAviso(aviso utils.RelationError) {
 	for _, a := range me.warnings {
 		if a.Path == aviso.Path && a.Kind == aviso.Kind {
 			return

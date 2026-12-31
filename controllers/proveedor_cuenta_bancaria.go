@@ -10,7 +10,6 @@ import (
 
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
 	"github.com/udistrital/gestion_proveedores_mid/services"
 	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
@@ -119,8 +118,8 @@ func responderErrorCuentaBancaria(
 		if path == "" {
 			path = "CuentaBancaria"
 		}
-		avisos := append([]responses.RelationError{}, resultado.Avisos...)
-		avisos = append(avisos, responses.RelationError{
+		avisos := append([]utils.RelationError{}, resultado.Avisos...)
+		avisos = append(avisos, utils.RelationError{
 			Path:    path,
 			Service: "gestion_proveedores",
 			Message: cuentaErr.Message,

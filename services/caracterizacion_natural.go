@@ -16,7 +16,7 @@ import (
 
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 const (
@@ -78,7 +78,7 @@ func (e *CaracterizacionNaturalError) Unwrap() error { return e.Cause }
 // CaracterizacionNaturalResult agrupa los datos materializados y los avisos.
 type CaracterizacionNaturalResult struct {
 	Data    models.CaracterizacionNaturalData
-	Avisos  []responses.RelationError
+	Avisos  []utils.RelationError
 	Parcial bool
 }
 
@@ -145,7 +145,7 @@ type planCaracterizacion struct {
 	actividades    []models.ActividadEconomicaProveedorInput
 	descripcion    *string
 	consentimiento *bool
-	avisos         []responses.RelationError
+	avisos         []utils.RelationError
 }
 
 // Registrar ejecuta el upsert parcial de la caracterización natural.
@@ -517,7 +517,7 @@ func (s CaracterizacionNaturalService) preparar(
 			return plan, err
 		}
 		if preparado.ambiguo {
-			plan.avisos = append(plan.avisos, responses.RelationError{
+			plan.avisos = append(plan.avisos, utils.RelationError{
 				Path:    "InfoComplementariaTercero",
 				Service: "terceros_crud",
 				Message: fmt.Sprintf("El código %q del grupo %q tiene varias coincidencias activas; se usó la de menor Id", preparado.codigo, preparado.codigoGrupo),
@@ -1335,7 +1335,7 @@ func (s CaracterizacionNaturalService) resolverProveedor(
 	terceroID int64,
 	verb string,
 	plan planCaracterizacion,
-) (map[string]any, string, []responses.RelationError, error) {
+) (map[string]any, string, []utils.RelationError, error) {
 	filtros := url.Values{
 		"query": {fmt.Sprintf("TerceroId:%d", terceroID)},
 		"limit": {"10"},
@@ -1418,7 +1418,7 @@ func (s CaracterizacionNaturalService) actualizarProveedorConocido(
 	ctx context.Context,
 	proveedor map[string]any,
 	plan planCaracterizacion,
-) (map[string]any, string, []responses.RelationError, error) {
+) (map[string]any, string, []utils.RelationError, error) {
 	proveedorID := idDeMapa(proveedor)
 	if proveedorID <= 0 {
 		return nil, "", nil, errorDependencia(ctx,
@@ -1473,7 +1473,7 @@ func (s CaracterizacionNaturalService) actualizarProveedorConocido(
 func (s CaracterizacionNaturalService) avisoProveedorDuplicado(
 	ctx context.Context,
 	terceroID int64,
-) []responses.RelationError {
+) []utils.RelationError {
 	filtros := url.Values{
 		"query": {fmt.Sprintf("TerceroId:%d,Activo:true", terceroID)},
 		"limit": {"5"},
@@ -1483,7 +1483,7 @@ func (s CaracterizacionNaturalService) avisoProveedorDuplicado(
 	if err != nil || !ok || len(registros) <= 1 {
 		return nil
 	}
-	return []responses.RelationError{{
+	return []utils.RelationError{{
 		Path:    "Proveedor",
 		Service: "gestion_proveedores_crud",
 		Message: "Se encontraron varios proveedores activos para el tercero",
@@ -1563,7 +1563,7 @@ func (s CaracterizacionNaturalService) escribirInfoComplementaria(
 	terceroID int64,
 	item planInfoComplementaria,
 	existentes *existentesInfoTercero,
-) (models.InfoComplementariaTerceroRegistrada, string, *responses.RelationError, error) {
+) (models.InfoComplementariaTerceroRegistrada, string, *utils.RelationError, error) {
 	if item.padreID != nil {
 		if err := s.validarPadreInfoComplementaria(ctx, terceroID, *item.padreID); err != nil {
 			return models.InfoComplementariaTerceroRegistrada{}, "", nil, err
@@ -1601,9 +1601,9 @@ func (s CaracterizacionNaturalService) escribirInfoComplementaria(
 	var status int
 	var err error
 	var ok bool
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(activos) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "InfoComplementariaTercero",
 			Service: "terceros_crud",
 			Message: "Se encontraron varios registros activos para el mismo InfoComplementariaId; se usó el primero",
@@ -1715,7 +1715,7 @@ func (s CaracterizacionNaturalService) escribirOpcionInfoComplementaria(
 	terceroID int64,
 	item planInfoComplementaria,
 	existentes *existentesInfoTercero,
-) (models.InfoComplementariaTerceroRegistrada, string, *responses.RelationError, error) {
+) (models.InfoComplementariaTerceroRegistrada, string, *utils.RelationError, error) {
 	registrada := models.InfoComplementariaTerceroRegistrada{
 		InfoComplementariaId:             item.infoComplementariaID,
 		CodigoInfoComplementaria:         item.codigo,
@@ -1971,7 +1971,7 @@ func (s CaracterizacionNaturalService) escribirInfoComplementariaPorID(
 	terceroID int64,
 	item planInfoComplementaria,
 	existentes *existentesInfoTercero,
-) (models.InfoComplementariaTerceroRegistrada, string, *responses.RelationError, error) {
+) (models.InfoComplementariaTerceroRegistrada, string, *utils.RelationError, error) {
 	registrada := models.InfoComplementariaTerceroRegistrada{
 		Id:                               *item.id,
 		InfoComplementariaId:             item.infoComplementariaID,
@@ -2386,7 +2386,7 @@ func (s CaracterizacionNaturalService) desactivarContacto(
 	terceroID int64,
 	proveedorID int64,
 	in models.ContactoProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	return s.desactivarRegistroProveedor(ctx, terceroID, proveedorID,
 		endpointContacto, "contacto", in.Id)
 }
@@ -2396,7 +2396,7 @@ func (s CaracterizacionNaturalService) desactivarActividad(
 	terceroID int64,
 	proveedorID int64,
 	in models.ActividadEconomicaProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	return s.desactivarRegistroProveedor(ctx, terceroID, proveedorID,
 		endpointActividadEconomica, "actividad económica", in.Id)
 }
@@ -2406,7 +2406,7 @@ func (s CaracterizacionNaturalService) desactivarPerfil(
 	terceroID int64,
 	proveedorID int64,
 	in models.PerfilProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	return s.desactivarRegistroProveedor(ctx, terceroID, proveedorID,
 		endpointPerfilProveedor, "perfil del proveedor", in.Id)
 }
@@ -2421,7 +2421,7 @@ func (s CaracterizacionNaturalService) desactivarRegistroProveedor(
 	endpoint string,
 	entidad string,
 	id *int64,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	if id == nil || *id <= 0 {
 		return 0, "", nil, errorCaracterizacion(400,
 			"Para desactivar "+entidad+" se requiere Id", nil)
@@ -2476,7 +2476,7 @@ func (s CaracterizacionNaturalService) escribirPerfil(
 	terceroID int64,
 	proveedorID int64,
 	in models.PerfilProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	if in.Activo != nil && !*in.Activo {
 		return s.desactivarPerfil(ctx, terceroID, proveedorID, in)
 	}
@@ -2499,9 +2499,9 @@ func (s CaracterizacionNaturalService) escribirPerfil(
 			fmt.Errorf("consulta de perfil_proveedor con estado %d", status))
 	}
 	activos, inactivos := separarActivosProveedor(registros)
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(activos) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "PerfilProveedor",
 			Service: "gestion_proveedores_crud",
 			Message: "Se encontraron varios perfiles activos con el mismo PerfilId; se usó el primero",
@@ -2558,7 +2558,7 @@ func (s CaracterizacionNaturalService) escribirContacto(
 	terceroID int64,
 	proveedorID int64,
 	in models.ContactoProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	if in.Activo != nil && !*in.Activo {
 		return s.desactivarContacto(ctx, terceroID, proveedorID, in)
 	}
@@ -2582,9 +2582,9 @@ func (s CaracterizacionNaturalService) escribirContacto(
 			fmt.Errorf("consulta de contacto con estado %d", status))
 	}
 	activos, inactivos := separarActivosProveedor(registros)
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(activos) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "Contacto",
 			Service: "gestion_proveedores_crud",
 			Message: "Se encontraron varios contactos activos con el mismo canal y propósito; se usó el primero",
@@ -2625,7 +2625,7 @@ func (s CaracterizacionNaturalService) actualizarContactoPorID(
 	terceroID int64,
 	proveedorID int64,
 	in models.ContactoProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	var registro map[string]any
 	ok, status, err := GetOneProveedores(ctx, fmt.Sprintf("%s/%d", endpointContacto, *in.Id), &registro)
 	if err != nil {
@@ -2654,8 +2654,8 @@ func (s CaracterizacionNaturalService) actualizarContacto(
 	existente map[string]any,
 	proveedorID int64,
 	in models.ContactoProveedorInput,
-	aviso *responses.RelationError,
-) (int64, string, *responses.RelationError, error) {
+	aviso *utils.RelationError,
+) (int64, string, *utils.RelationError, error) {
 	id := idDeMapa(existente)
 	if id <= 0 {
 		return 0, "", aviso, errorDependencia(ctx,
@@ -2735,7 +2735,7 @@ func (s CaracterizacionNaturalService) escribirActividad(
 	terceroID int64,
 	proveedorID int64,
 	in models.ActividadEconomicaProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	if in.Activo != nil && !*in.Activo {
 		return s.desactivarActividad(ctx, terceroID, proveedorID, in)
 	}
@@ -2759,9 +2759,9 @@ func (s CaracterizacionNaturalService) escribirActividad(
 			fmt.Errorf("consulta de actividad_economica_proveedor con estado %d", status))
 	}
 	activos, inactivos := separarActivosProveedor(registros)
-	var aviso *responses.RelationError
+	var aviso *utils.RelationError
 	if len(activos) > 1 {
-		aviso = &responses.RelationError{
+		aviso = &utils.RelationError{
 			Path:    "ActividadEconomicaProveedor",
 			Service: "gestion_proveedores_crud",
 			Message: "Se encontraron varias actividades activas con el mismo ActividadEconomicaId; se usó la primera",
@@ -2818,7 +2818,7 @@ func (s CaracterizacionNaturalService) escribirPerfilPorID(
 	terceroID int64,
 	proveedorID int64,
 	in models.PerfilProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	var registro map[string]any
 	ok, status, err := GetOneProveedores(ctx,
 		fmt.Sprintf("%s/%d", endpointPerfilProveedor, *in.Id), &registro)
@@ -2905,7 +2905,7 @@ func (s CaracterizacionNaturalService) escribirActividadPorID(
 	terceroID int64,
 	proveedorID int64,
 	in models.ActividadEconomicaProveedorInput,
-) (int64, string, *responses.RelationError, error) {
+) (int64, string, *utils.RelationError, error) {
 	var registro map[string]any
 	ok, status, err := GetOneProveedores(ctx,
 		fmt.Sprintf("%s/%d", endpointActividadEconomica, *in.Id), &registro)
@@ -3067,7 +3067,7 @@ func avisoDeErrorCaracterizacion(
 	err error,
 	path string,
 	service string,
-) responses.RelationError {
+) utils.RelationError {
 	kind := "dependency_failure"
 	message := "No fue posible materializar la sección; se conserva lo ya materializado"
 	var caracterizacionErr *CaracterizacionNaturalError
@@ -3082,7 +3082,7 @@ func avisoDeErrorCaracterizacion(
 			kind = "validation"
 		}
 	}
-	return responses.RelationError{
+	return utils.RelationError{
 		Path:    path,
 		Service: service,
 		Message: message,

@@ -18,7 +18,7 @@ import (
 	"github.com/udistrital/gestion_proveedores_mid/config"
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 	"github.com/udistrital/gestion_proveedores_mid/models"
-	"github.com/udistrital/gestion_proveedores_mid/responses"
+	"github.com/udistrital/gestion_proveedores_mid/utils"
 )
 
 // Errores de negocio del dominio 1 que el controlador mapea a códigos HTTP
@@ -60,7 +60,7 @@ type TerceroWriteResult struct {
 	Creados               []models.EntidadId
 	Reutilizados          []models.EntidadId
 	Actualizados          []models.EntidadId
-	Avisos                []responses.RelationError
+	Avisos                []utils.RelationError
 	Parcial               bool
 }
 
@@ -501,10 +501,10 @@ func (s TerceroWriteService) resolverIdentificacion(
 	identificacion models.DatosIdentificacionTercero,
 	terceroID int64,
 	esActualizacion bool,
-) (int64, int64, []responses.RelationError, error) {
+) (int64, int64, []utils.RelationError, error) {
 	identificacionID := int64(0)
 	terceroResuelto := terceroID
-	var avisos []responses.RelationError
+	var avisos []utils.RelationError
 	var activa map[string]any
 
 	if esActualizacion {
@@ -602,18 +602,18 @@ func mismaIdentidad(registro map[string]any, in models.DatosIdentificacionTercer
 func (s TerceroWriteService) avisoDuplicado(
 	ctx context.Context,
 	id models.DatosIdentificacionTercero,
-) responses.RelationError {
+) utils.RelationError {
 	registros, err := s.buscarIdentificaciones(ctx, fmt.Sprintf(
 		"Numero:%s,TipoDocumentoId:%d", id.Numero, id.TipoDocumentoId,
 	))
 	if err != nil {
-		return responses.RelationError{}
+		return utils.RelationError{}
 	}
 	activas, _ := separarIdentificaciones(registros)
 	if len(activas) <= 1 {
-		return responses.RelationError{}
+		return utils.RelationError{}
 	}
-	return responses.RelationError{
+	return utils.RelationError{
 		Path:    "DatosIdentificacion",
 		Service: "terceros_crud",
 		Message: "Se encontraron varias identificaciones activas para el documento",
@@ -760,8 +760,8 @@ func (s TerceroWriteService) consultarTercero(
 	return decodeAPIRecord(raw)
 }
 
-func avisoAmbiguedad(path, mensaje string) responses.RelationError {
-	return responses.RelationError{
+func avisoAmbiguedad(path, mensaje string) utils.RelationError {
+	return utils.RelationError{
 		Path:    path,
 		Service: "terceros_crud",
 		Message: mensaje,
