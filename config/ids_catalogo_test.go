@@ -5,6 +5,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	beego "github.com/beego/beego/v2/server/web"
 )
 
 type resolvedorCatalogoFake struct {
@@ -51,19 +53,26 @@ func (r *resolvedorCatalogoFake) ResolverTipoDocumento(
 	return r.nit, nil
 }
 
-func entornoFake(valores map[string]string) func(string) string {
-	return func(clave string) string {
-		return valores[clave]
+// configurar fija claves de configuración durante la prueba.
+func configurar(t *testing.T, valores map[string]string) {
+	t.Helper()
+	for clave, valor := range valores {
+		anterior := Valor(clave)
+		if err := beego.AppConfig.Set(clave, valor); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = beego.AppConfig.Set(clave, anterior) })
 	}
 }
 
 func TestCargarIDsCatalogoUsaEntornoSinConsultar(t *testing.T) {
 	resolver := &resolvedorCatalogoFake{natural: 90, juridica: 91, nit: 92}
-	ids, err := CargarIDsCatalogo(context.Background(), entornoFake(map[string]string{
+	configurar(t, map[string]string{
 		EnvTipoContribuyenteNatural:  "1",
 		EnvTipoContribuyenteJuridica: "2",
 		EnvTipoDocumentoNIT:          "7",
-	}), resolver)
+	})
+	ids, err := CargarIDsCatalogo(context.Background(), resolver)
 	if err != nil {
 		t.Fatalf("CargarIDsCatalogo no debe fallar: %v", err)
 	}
@@ -85,7 +94,7 @@ func TestCargarIDsCatalogoUsaEntornoSinConsultar(t *testing.T) {
 
 func TestCargarIDsCatalogoConsultaCuandoFaltaEntorno(t *testing.T) {
 	resolver := &resolvedorCatalogoFake{natural: 1, juridica: 2, nit: 7}
-	ids, err := CargarIDsCatalogo(context.Background(), entornoFake(nil), resolver)
+	ids, err := CargarIDsCatalogo(context.Background(), resolver)
 	if err != nil {
 		t.Fatalf("CargarIDsCatalogo no debe fallar: %v", err)
 	}
@@ -107,9 +116,10 @@ func TestCargarIDsCatalogoConsultaCuandoFaltaEntorno(t *testing.T) {
 
 func TestCargarIDsCatalogoMezclaEntornoYCatalogo(t *testing.T) {
 	resolver := &resolvedorCatalogoFake{natural: 90, juridica: 2, nit: 7}
-	ids, err := CargarIDsCatalogo(context.Background(), entornoFake(map[string]string{
+	configurar(t, map[string]string{
 		EnvTipoContribuyenteNatural: "1",
-	}), resolver)
+	})
+	ids, err := CargarIDsCatalogo(context.Background(), resolver)
 	if err != nil {
 		t.Fatalf("CargarIDsCatalogo no debe fallar: %v", err)
 	}
@@ -133,9 +143,10 @@ func TestCargarIDsCatalogoRechazaEntornoInvalido(t *testing.T) {
 	for _, valor := range casos {
 		t.Run(valor, func(t *testing.T) {
 			resolver := &resolvedorCatalogoFake{natural: 1, juridica: 2, nit: 7}
-			_, err := CargarIDsCatalogo(context.Background(), entornoFake(map[string]string{
+			configurar(t, map[string]string{
 				EnvTipoContribuyenteNatural: valor,
-			}), resolver)
+			})
+			_, err := CargarIDsCatalogo(context.Background(), resolver)
 			if err == nil {
 				t.Fatalf("se esperaba error para %q", valor)
 			}
@@ -147,11 +158,12 @@ func TestCargarIDsCatalogoRechazaEntornoInvalido(t *testing.T) {
 }
 
 func TestCargarIDsCatalogoRechazaVariantesIguales(t *testing.T) {
-	_, err := CargarIDsCatalogo(context.Background(), entornoFake(map[string]string{
+	configurar(t, map[string]string{
 		EnvTipoContribuyenteNatural:  "1",
 		EnvTipoContribuyenteJuridica: "1",
 		EnvTipoDocumentoNIT:          "7",
-	}), &resolvedorCatalogoFake{})
+	})
+	_, err := CargarIDsCatalogo(context.Background(), &resolvedorCatalogoFake{})
 	if err == nil {
 		t.Fatal("se esperaba error cuando P_NATURAL y P_JURIDICA comparten Id")
 	}
@@ -159,7 +171,7 @@ func TestCargarIDsCatalogoRechazaVariantesIguales(t *testing.T) {
 
 func TestCargarIDsCatalogoPropagaErrorDeCatalogo(t *testing.T) {
 	resolver := &resolvedorCatalogoFake{err: errors.New("catálogo caído")}
-	_, err := CargarIDsCatalogo(context.Background(), entornoFake(nil), resolver)
+	_, err := CargarIDsCatalogo(context.Background(), resolver)
 	if err == nil {
 		t.Fatal("se esperaba error del catálogo")
 	}
@@ -170,13 +182,13 @@ func TestCargarIDsCatalogoPropagaErrorDeCatalogo(t *testing.T) {
 
 func TestCargarIDsCatalogoRechazaIdInvalidoDelCatalogo(t *testing.T) {
 	resolver := &resolvedorCatalogoFake{natural: 0, juridica: 2, nit: 7}
-	if _, err := CargarIDsCatalogo(context.Background(), entornoFake(nil), resolver); err == nil {
+	if _, err := CargarIDsCatalogo(context.Background(), resolver); err == nil {
 		t.Fatal("se esperaba error por Id inválido del catálogo")
 	}
 }
 
 func TestCargarIDsCatalogoRechazaResolverNulo(t *testing.T) {
-	if _, err := CargarIDsCatalogo(context.Background(), entornoFake(nil), nil); err == nil {
+	if _, err := CargarIDsCatalogo(context.Background(), nil); err == nil {
 		t.Fatal("se esperaba error por resolvedor nulo")
 	}
 }

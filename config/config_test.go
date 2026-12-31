@@ -11,6 +11,8 @@ func TestLoadLeeLasURLDeAppConf(t *testing.T) {
 	t.Setenv("PARAMETROS_CRUD_SERVICE", "http://parametros")
 	t.Setenv("GESTION_PROVEEDORES_CRUD_SERVICE", "http://proveedores")
 	t.Setenv("UBICACIONES_CRUD_SERVICE", "http://ubicaciones/v1")
+	anterior := beego.AppConfig
+	t.Cleanup(func() { beego.AppConfig = anterior })
 	if err := beego.LoadAppConfig("ini", "../conf/app.conf"); err != nil {
 		t.Fatal(err)
 	}

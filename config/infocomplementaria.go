@@ -42,13 +42,10 @@ var VariablesInfoComplementaria = map[string]string{
 // CargarOverridesInfoComplementaria lee las variables MID_INFOCOMP_* definidas
 // y devuelve un mapa código→Id. Las variables ausentes o vacías se ignoran. Un
 // valor inválido devuelve error para no arrancar con IDs incorrectos.
-func CargarOverridesInfoComplementaria(leer func(string) string) (map[string]int64, error) {
-	if leer == nil {
-		leer = Valor
-	}
+func CargarOverridesInfoComplementaria() (map[string]int64, error) {
 	overrides := make(map[string]int64)
 	for codigo, variable := range VariablesInfoComplementaria {
-		valor := leer(variable)
+		valor := Valor(variable)
 		if valor == "" {
 			continue
 		}

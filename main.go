@@ -34,7 +34,7 @@ func main() {
 		BaseURL: urls["terceros"],
 	}
 
-	ids, err := config.CargarIDsCatalogo(context.Background(), config.Valor, tercerosService)
+	ids, err := config.CargarIDsCatalogo(context.Background(), tercerosService)
 	if err != nil {
 		log.Fatalf("resolviendo los catálogos del dominio 1: %v", err)
 	}
@@ -43,7 +43,7 @@ func main() {
 		urls["terceros"],
 		urls["ubicaciones"],
 	)
-	overridesInfoComplementaria, err := config.CargarOverridesInfoComplementaria(config.Valor)
+	overridesInfoComplementaria, err := config.CargarOverridesInfoComplementaria()
 	if err != nil {
 		log.Fatalf("resolviendo overrides de info_complementaria: %v", err)
 	}

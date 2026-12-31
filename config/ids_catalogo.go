@@ -51,23 +51,16 @@ type IDsCatalogo struct {
 // CargarIDsCatalogo resuelve los Id de P_NATURAL, P_JURIDICA y NIT. Si la
 // variable de entorno correspondiente está definida, se usa su valor sin
 // consultar el catálogo; si no, se consulta el CRUD de terceros.
-//
-// leer permite inyectar el lector de configuración en las pruebas. Si es nil se
-// usa Valor.
 func CargarIDsCatalogo(
 	ctx context.Context,
-	leer func(string) string,
 	resolver CatalogoResolver,
 ) (IDsCatalogo, error) {
 	if resolver == nil {
 		return IDsCatalogo{}, errors.New("no hay resolvedor de catálogos configurado")
 	}
-	if leer == nil {
-		leer = Valor
-	}
 
 	natural, err := resolverID(
-		ctx, leer, EnvTipoContribuyenteNatural, "P_NATURAL",
+		ctx, EnvTipoContribuyenteNatural, "P_NATURAL",
 		resolver.ResolverTipoContribuyente,
 	)
 	if err != nil {
@@ -75,7 +68,7 @@ func CargarIDsCatalogo(
 	}
 
 	juridica, err := resolverID(
-		ctx, leer, EnvTipoContribuyenteJuridica, "P_JURIDICA",
+		ctx, EnvTipoContribuyenteJuridica, "P_JURIDICA",
 		resolver.ResolverTipoContribuyente,
 	)
 	if err != nil {
@@ -83,7 +76,7 @@ func CargarIDsCatalogo(
 	}
 
 	nit, err := resolverID(
-		ctx, leer, EnvTipoDocumentoNIT, "NIT",
+		ctx, EnvTipoDocumentoNIT, "NIT",
 		resolver.ResolverTipoDocumento,
 	)
 	if err != nil {
@@ -106,12 +99,11 @@ func CargarIDsCatalogo(
 
 func resolverID(
 	ctx context.Context,
-	leer func(string) string,
 	variable string,
 	codigo string,
 	porCatalogo func(context.Context, string) (int, error),
 ) (IDCatalogo, error) {
-	if valor := leer(variable); valor != "" {
+	if valor := Valor(variable); valor != "" {
 		id, err := strconv.Atoi(valor)
 		if err != nil || id <= 0 {
 			return IDCatalogo{}, fmt.Errorf("%s debe ser un entero positivo: %q", variable, valor)
