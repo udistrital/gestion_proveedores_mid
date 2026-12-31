@@ -46,21 +46,6 @@ type CampoObjeto struct {
 // Conserva el orden de declaración.
 type TablaCampos []CampoObjeto
 
-// DecodificarTablaCampos interpreta una tabla de campos en YAML y la valida. Las
-// claves desconocidas abortan la decodificación. El nombre del objeto se usa solo
-// para identificar el origen en los errores. Un contenido vacío produce una tabla
-// vacía.
-func DecodificarTablaCampos(objeto string, contenido []byte) (TablaCampos, error) {
-	var tabla TablaCampos
-	if err := decodificarEstricto(contenido, &tabla); err != nil {
-		return nil, fmt.Errorf("tabla de campos inválida del objeto %q: %w", objeto, err)
-	}
-	if err := tabla.Validar(objeto); err != nil {
-		return nil, err
-	}
-	return tabla, nil
-}
-
 // Validar comprueba que cada campo tenga nombre único y tipo, y que las banderas
 // de rol sean coherentes. Devuelve el primer error encontrado, que nombra el
 // objeto y el campo afectado.

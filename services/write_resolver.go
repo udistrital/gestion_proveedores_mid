@@ -37,21 +37,6 @@ type EntityWriteResolver struct {
 	fkObjectFields map[string]struct{}
 }
 
-// NewEntityWriteResolver construye un write-resolver que fija el servicio externo
-// y el endpoint real de la entidad. naturalKeyQuery es opcional: cuando se
-// provee, el resolver busca un registro existente por clave natural antes de
-// crear, habilitando el upsert idempotente.
-func NewEntityWriteResolver(
-	urls config.ServiceURLs,
-	relatedAPI string,
-	endpoint string,
-	naturalKeyQuery func(keys []string) (string, bool),
-) *EntityWriteResolver {
-	return NewEntityWriteResolverConFKs(
-		urls, relatedAPI, endpoint, naturalKeyQuery, nil,
-	)
-}
-
 // NewEntityWriteResolverConFKs construye un write-resolver que además envuelve
 // como objeto { "Id": n } los campos FK que el CRUD dueño espera anidados. Es
 // necesario para terceros_crud, donde TipoDocumentoId, TerceroId y

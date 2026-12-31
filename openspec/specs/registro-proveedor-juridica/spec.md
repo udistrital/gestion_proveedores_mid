@@ -667,7 +667,7 @@ El MID SHALL usar el estándar de `utils_oas` v2 para el armado de respuestas:
 
 - `customerror.CustomErrorController` para errores.
 - `APIResponse` con `Success`, `Status` string, `Message`, `Data` y `MetaData`.
-- Helpers `WriteSuccess`, `WriteSuccessWithWarnings`, `WritePartial`,
+- Helpers `WriteSuccessWithWarnings`, `WritePartial`,
   `WriteError` y `AbortWithError`.
 - `apiStatusLib` para el health check.
 - `security` para headers.

@@ -47,18 +47,6 @@ type MetaData struct {
 	Errors []RelationError `json:"Errors,omitempty"`
 }
 
-// WriteSuccess escribe una respuesta exitosa con el envelope del MID.
-func WriteSuccess(c *beego.Controller, status int, message string, data any) {
-	c.Ctx.Output.SetStatus(status)
-	c.Data["json"] = APIResponse{
-		Success: true,
-		Status:  strconv.Itoa(status),
-		Message: message,
-		Data:    data,
-	}
-	_ = c.ServeJSON()
-}
-
 // WriteSuccessWithWarnings escribe una respuesta exitosa e incluye los avisos
 // informativos (por ejemplo ambiguous_match) en MetaData.Errors.
 func WriteSuccessWithWarnings(c *beego.Controller, status int, message string, data any, avisos []RelationError) {

@@ -234,16 +234,6 @@ type ObjetoDireccionable struct {
 	NaturalKey []string `yaml:"natural_key"`
 }
 
-// NodoArbol es un nodo del árbol de composición: un objeto con la arista de la
-// referencia que lo introduce. Campos es una copia de la tabla de campos del
-// objeto, de modo que mutar un nodo no altera la definición compartida ni otros
-// nodos.
-type NodoArbol struct {
-	Objeto string
-	Arista Arista
-	Campos TablaCampos
-}
-
 // CatalogoObjetos guarda las definiciones de objeto validadas, indexadas por nombre.
 // Se construye con NuevoCatalogoObjetos. Su valor cero no contiene objetos.
 type CatalogoObjetos struct {
@@ -261,25 +251,6 @@ func DecodificarObjetoDireccionable(contenido []byte) (ObjetoDireccionable, erro
 		return ObjetoDireccionable{}, err
 	}
 	return obj, nil
-}
-
-// DecodificarReferenciasServicio interpreta la lista de referencias de un servicio
-// en YAML y valida cada arista. El nombre del servicio identifica el origen en los
-// errores. Un contenido vacío produce una lista vacía.
-func DecodificarReferenciasServicio(servicio string, contenido []byte) ([]ReferenciaObjeto, error) {
-	var refs []ReferenciaObjeto
-	if err := decodificarEstricto(contenido, &refs); err != nil {
-		return nil, fmt.Errorf("referencias inválidas del servicio %q: %w", servicio, err)
-	}
-	if err := validarMappedNamesUnicos(refs); err != nil {
-		return nil, fmt.Errorf("servicio %q: %w", servicio, err)
-	}
-	for _, ref := range refs {
-		if err := ref.Validar(); err != nil {
-			return nil, fmt.Errorf("servicio %q: %w", servicio, err)
-		}
-	}
-	return refs, nil
 }
 
 // Validar comprueba el nombre, la tabla de campos y las referencias del objeto. Un
@@ -371,25 +342,6 @@ func (c CatalogoObjetos) Objeto(nombre string) (ObjetoDireccionable, bool) {
 		return ObjetoDireccionable{}, false
 	}
 	return copiarObjeto(obj), true
-}
-
-// Nodo valida la referencia y construye el nodo del árbol para el objeto
-// referenciado. El nodo lleva una copia de la arista de la referencia y una copia de
-// la tabla de campos del objeto. Devuelve error si la referencia es inválida o si el
-// objeto no está en el catálogo, nombrando el objeto.
-func (c CatalogoObjetos) Nodo(ref ReferenciaObjeto) (NodoArbol, error) {
-	if err := ref.Validar(); err != nil {
-		return NodoArbol{}, err
-	}
-	obj, ok := c.objetos[ref.Objeto]
-	if !ok {
-		return NodoArbol{}, fmt.Errorf("referencia al objeto %q: el objeto no está definido", ref.Objeto)
-	}
-	return NodoArbol{
-		Objeto: ref.Objeto,
-		Arista: ref.Arista,
-		Campos: append(TablaCampos(nil), obj.Campos...),
-	}, nil
 }
 
 // decodificarEstricto decodifica YAML en destino con claves desconocidas
