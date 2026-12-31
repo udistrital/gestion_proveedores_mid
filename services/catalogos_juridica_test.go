@@ -7,8 +7,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 func servidorCatalogosJuridica(t *testing.T) *httptest.Server {
@@ -83,7 +81,6 @@ func servidorCatalogosJuridica(t *testing.T) *httptest.Server {
 func TestCatalogosJuridicaTipoDocumentoPorCodigo(t *testing.T) {
 	servidor := servidorCatalogosJuridica(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -104,7 +101,6 @@ func TestCatalogosJuridicaTipoDocumentoPorCodigo(t *testing.T) {
 func TestCatalogosJuridicaTipoDocumentoPorID(t *testing.T) {
 	servidor := servidorCatalogosJuridica(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)
@@ -145,7 +141,7 @@ func TestParametrosResolverPorCodigo(t *testing.T) {
 	}))
 	t.Cleanup(servidor.Close)
 	parametros := NewParametrosService(
-		clients.HTTPClient{}, servidor.URL,
+		servidor.URL,
 	)
 
 	id, existe, ambiguo, err := parametros.ResolverParametroPorCodigo(
@@ -171,7 +167,6 @@ func TestParametrosResolverPorCodigo(t *testing.T) {
 func TestCatalogosJuridicaTerceroPorDocumento(t *testing.T) {
 	servidor := servidorCatalogosJuridica(t)
 	catalogos := NewCatalogosService(
-		clients.HTTPClient{},
 		servidor.URL,
 		servidor.URL,
 	)

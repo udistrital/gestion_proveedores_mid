@@ -1,5 +1,6 @@
-// Package clients contiene el cliente HTTP con el que el MID consume los
-// servicios externos.
+// Package clients contiene las funciones con las que el MID consume los
+// servicios externos. Las peticiones se hacen con utils_oas/request, que reenvía
+// el encabezado Authorization del contexto y registra cada llamada en AWS X-Ray.
 package clients
 
 import (
@@ -22,13 +23,8 @@ func (e *HTTPStatusError) Error() string {
 	return fmt.Sprintf("el servicio externo respondió HTTP %d", e.StatusCode)
 }
 
-// HTTPClient centraliza el consumo HTTP de servicios externos. Las peticiones
-// se hacen con utils_oas/request, que reenvía el encabezado Authorization del
-// contexto y registra cada llamada en AWS X-Ray.
-type HTTPClient struct{}
-
 // Get realiza una petición GET y decodifica la respuesta JSON.
-func (c HTTPClient) Get(
+func Get(
 	ctx context.Context,
 	url string,
 	target any,
@@ -37,18 +33,8 @@ func (c HTTPClient) Get(
 	return status, traducirError(status, target, err)
 }
 
-// GetWithTotalCount realiza GET y lee el encabezado Total-Count.
-func (c HTTPClient) GetWithTotalCount(
-	ctx context.Context,
-	url string,
-	target any,
-) (int, int, error) {
-	status, total, err := request.GetWithTotalCount(ctx, url, destino(target))
-	return status, total, traducirError(status, target, err)
-}
-
 // Post envía un cuerpo JSON mediante POST.
-func (c HTTPClient) Post(
+func Post(
 	ctx context.Context,
 	url string,
 	body any,
@@ -59,7 +45,7 @@ func (c HTTPClient) Post(
 }
 
 // Put envía un cuerpo JSON mediante PUT.
-func (c HTTPClient) Put(
+func Put(
 	ctx context.Context,
 	url string,
 	body any,
@@ -69,19 +55,8 @@ func (c HTTPClient) Put(
 	return status, traducirError(status, target, err)
 }
 
-// Patch envía un cuerpo JSON mediante PATCH.
-func (c HTTPClient) Patch(
-	ctx context.Context,
-	url string,
-	body any,
-	target any,
-) (int, error) {
-	status, err := request.PatchWithContext(ctx, url, body, destino(target))
-	return status, traducirError(status, target, err)
-}
-
 // Delete realiza una petición DELETE.
-func (c HTTPClient) Delete(
+func Delete(
 	ctx context.Context,
 	url string,
 	target any,

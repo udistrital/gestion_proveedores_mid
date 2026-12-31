@@ -59,7 +59,6 @@ type entradaCacheDetalle struct {
 // por ttlCatalogoPositivo; los 404 por ttlCatalogoNegativo. Los errores de
 // dependencia no se cachean.
 type CatalogosService struct {
-	Client             clients.HTTPClient
 	TercerosBaseURL    string
 	UbicacionesBaseURL string
 	cache              *sync.Map
@@ -75,12 +74,10 @@ type CatalogosService struct {
 
 // NewCatalogosService construye el validador de catálogos.
 func NewCatalogosService(
-	client clients.HTTPClient,
 	tercerosBaseURL string,
 	ubicacionesBaseURL string,
 ) CatalogosService {
 	return CatalogosService{
-		Client:             client,
 		TercerosBaseURL:    tercerosBaseURL,
 		UbicacionesBaseURL: ubicacionesBaseURL,
 		cache:              &sync.Map{},
@@ -123,7 +120,7 @@ func (s CatalogosService) LugarExiste(ctx context.Context, id int64) (bool, erro
 		return false, err
 	}
 
-	registros, err := getAPIList[catalogoRespuesta](ctx, s.Client, endpoint)
+	registros, err := getAPIList[catalogoRespuesta](ctx, endpoint)
 	if err != nil {
 		return false, err
 	}
@@ -168,7 +165,7 @@ func (s CatalogosService) TipoDocumentoPorCodigo(
 	if err != nil {
 		return 0, false, false, err
 	}
-	registros, err := getAPIList[catalogoRespuesta](ctx, s.Client, endpoint)
+	registros, err := getAPIList[catalogoRespuesta](ctx, endpoint)
 	if err != nil {
 		return 0, false, false, err
 	}
@@ -212,7 +209,7 @@ func (s CatalogosService) TipoDocumentoPorID(
 			fmt.Errorf("no hay URL base configurada para %q", "tipo_documento")
 	}
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx,
+	status, err := clients.Get(ctx,
 		fmt.Sprintf("%s/v1/tipo_documento/%d", base, id), &raw)
 	if err != nil {
 		if status == 404 {
@@ -271,7 +268,7 @@ func (s CatalogosService) TerceroPorDocumento(
 		return nil, false, err
 	}
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx, endpoint, &raw)
+	status, err := clients.Get(ctx, endpoint, &raw)
 	if err != nil {
 		if status == 404 {
 			return nil, false, nil
@@ -315,7 +312,7 @@ func (s CatalogosService) TerceroPorDocumento(
 	}
 
 	var rawTercero json.RawMessage
-	status, err = s.Client.Get(ctx,
+	status, err = clients.Get(ctx,
 		fmt.Sprintf("%s/v1/tercero/%d", base, terceroID), &rawTercero)
 	if err != nil {
 		if status == 404 {
@@ -359,7 +356,7 @@ func (s CatalogosService) IdentificacionActiva(
 		return nil, false, err
 	}
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx, endpoint, &raw)
+	status, err := clients.Get(ctx, endpoint, &raw)
 	if err != nil {
 		if status == 404 {
 			return nil, false, nil
@@ -401,7 +398,7 @@ func (s CatalogosService) PrecargarInfoComplementaria(ctx context.Context) error
 		query.Set("sortby", "Id")
 		query.Set("order", "asc")
 		endpoint.RawQuery = query.Encode()
-		registros, err := getAPIList[catalogoRespuesta](ctx, s.Client, endpoint.String())
+		registros, err := getAPIList[catalogoRespuesta](ctx, endpoint.String())
 		if err != nil {
 			return err
 		}
@@ -554,7 +551,7 @@ func (s CatalogosService) ResolverInfoComplementaria(
 	query.Set("limit", "20")
 	endpoint.RawQuery = query.Encode()
 
-	registros, err := getAPIList[catalogoRespuesta](ctx, s.Client, endpoint.String())
+	registros, err := getAPIList[catalogoRespuesta](ctx, endpoint.String())
 	if err != nil {
 		return InfoComplementariaResuelta{}, false, err
 	}
@@ -586,7 +583,7 @@ func (s CatalogosService) InfoComplementariaPorID(
 			fmt.Errorf("no hay URL base configurada para %q", "info_complementaria")
 	}
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx, fmt.Sprintf("%s/v1/info_complementaria/%d", base, id), &raw)
+	status, err := clients.Get(ctx, fmt.Sprintf("%s/v1/info_complementaria/%d", base, id), &raw)
 	if err != nil {
 		if status == 404 {
 			s.guardarDetalle(clave, InfoComplementariaResuelta{}, s.ttlNegativo)
@@ -630,7 +627,7 @@ func (s CatalogosService) codigoGrupoPorID(
 	id int64,
 ) (string, error) {
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx,
+	status, err := clients.Get(ctx,
 		fmt.Sprintf("%s/v1/grupo_info_complementaria/%d", base, id), &raw)
 	if err != nil {
 		if status == 404 {
@@ -753,7 +750,7 @@ func (s CatalogosService) InfoComplementariaDeGrupo(
 		return false, fmt.Errorf("no hay URL base configurada para %q", "info_complementaria")
 	}
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx, fmt.Sprintf("%s/v1/info_complementaria/%d", base, id), &raw)
+	status, err := clients.Get(ctx, fmt.Sprintf("%s/v1/info_complementaria/%d", base, id), &raw)
 	if err != nil {
 		if status == 404 {
 			s.guardar(clave, false, s.ttlNegativo)
@@ -773,7 +770,7 @@ func (s CatalogosService) InfoComplementariaDeGrupo(
 	}
 	// El registro del grupo se consulta por Id para comparar el código.
 	var rawGrupo json.RawMessage
-	status, err = s.Client.Get(ctx, fmt.Sprintf("%s/v1/grupo_info_complementaria/%d", base, grupo), &rawGrupo)
+	status, err = clients.Get(ctx, fmt.Sprintf("%s/v1/grupo_info_complementaria/%d", base, grupo), &rawGrupo)
 	if err != nil {
 		if status == 404 {
 			s.guardar(clave, false, s.ttlNegativo)
@@ -812,7 +809,7 @@ func (s CatalogosService) existe(
 
 	var raw json.RawMessage
 	destino := fmt.Sprintf("%s/v1/%s/%d", base, recurso, id)
-	status, err := s.Client.Get(ctx, destino, &raw)
+	status, err := clients.Get(ctx, destino, &raw)
 	if err != nil {
 		if status == 404 {
 			s.guardar(clave, false, s.ttlNegativo)

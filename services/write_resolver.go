@@ -23,7 +23,6 @@ import (
 // los valores de la clave natural declarada. El resolver solo traduce eso a la
 // llamada HTTP correcta y devuelve el registro materializado con su Id.
 type EntityWriteResolver struct {
-	client     clients.HTTPClient
 	urls       config.ServiceURLs
 	relatedAPI string
 	endpoint   string
@@ -43,14 +42,13 @@ type EntityWriteResolver struct {
 // provee, el resolver busca un registro existente por clave natural antes de
 // crear, habilitando el upsert idempotente.
 func NewEntityWriteResolver(
-	client clients.HTTPClient,
 	urls config.ServiceURLs,
 	relatedAPI string,
 	endpoint string,
 	naturalKeyQuery func(keys []string) (string, bool),
 ) *EntityWriteResolver {
 	return NewEntityWriteResolverConFKs(
-		client, urls, relatedAPI, endpoint, naturalKeyQuery, nil,
+		urls, relatedAPI, endpoint, naturalKeyQuery, nil,
 	)
 }
 
@@ -59,7 +57,6 @@ func NewEntityWriteResolver(
 // necesario para terceros_crud, donde TipoDocumentoId, TerceroId y
 // TipoContribuyenteId son relaciones y no enteros planos.
 func NewEntityWriteResolverConFKs(
-	client clients.HTTPClient,
 	urls config.ServiceURLs,
 	relatedAPI string,
 	endpoint string,
@@ -73,7 +70,6 @@ func NewEntityWriteResolverConFKs(
 		}
 	}
 	return &EntityWriteResolver{
-		client:          client,
 		urls:            urls,
 		relatedAPI:      relatedAPI,
 		endpoint:        endpoint,
@@ -125,7 +121,7 @@ func (r *EntityWriteResolver) Materialize(
 	if idExistente > 0 {
 		destino := fmt.Sprintf("%s%s/%d", base, endpoint, idExistente)
 		var raw json.RawMessage
-		if _, err := r.client.Get(ctx, destino, &raw); err != nil {
+		if _, err := clients.Get(ctx, destino, &raw); err != nil {
 			return nil, fmt.Errorf("write-resolver: lectura previa a la actualización falló: %w", err)
 		}
 		existente, err := decodeAPIRecord(raw)
@@ -144,7 +140,7 @@ func (r *EntityWriteResolver) Materialize(
 		convertirFKs(completo, r.fkObjectFields)
 
 		var resp map[string]any
-		if _, err := r.client.Put(ctx, destino, completo, &resp); err != nil {
+		if _, err := clients.Put(ctx, destino, completo, &resp); err != nil {
 			return nil, fmt.Errorf("write-resolver: actualización falló: %w", err)
 		}
 		salida := clonarPayload(completo)
@@ -153,7 +149,7 @@ func (r *EntityWriteResolver) Materialize(
 	}
 
 	var resp upsertRespuesta
-	if _, err := r.client.Post(ctx, base+endpoint+"/", cuerpo, &resp); err != nil {
+	if _, err := clients.Post(ctx, base+endpoint+"/", cuerpo, &resp); err != nil {
 		return nil, fmt.Errorf("write-resolver: creación falló: %w", err)
 	}
 	nuevoID := resp.id()
@@ -224,7 +220,7 @@ func (r *EntityWriteResolver) buscarRegistroExistente(
 ) (map[string]any, error) {
 	if id := idEntero(payload["Id"]); id > 0 {
 		var raw json.RawMessage
-		if _, err := r.client.Get(ctx, fmt.Sprintf("%s%s/%d", base, endpoint, id), &raw); err != nil {
+		if _, err := clients.Get(ctx, fmt.Sprintf("%s%s/%d", base, endpoint, id), &raw); err != nil {
 			return nil, fmt.Errorf("write-resolver: lectura por Id falló: %w", err)
 		}
 		registro, err := decodeAPIRecord(raw)
@@ -271,7 +267,7 @@ func (r *EntityWriteResolver) buscarPorClaveNatural(
 	u.RawQuery = q.Encode()
 
 	var raw json.RawMessage
-	if _, err := r.client.Get(ctx, u.String(), &raw); err != nil {
+	if _, err := clients.Get(ctx, u.String(), &raw); err != nil {
 		return nil, fmt.Errorf("write-resolver: búsqueda por clave natural falló: %w", err)
 	}
 	registros, err := decodeAPIList[map[string]any](raw)
@@ -327,7 +323,7 @@ func (r *EntityWriteResolver) Eliminar(
 	if idRegistro <= 0 {
 		return errors.New("write-resolver: el registro a eliminar no tiene un Id válido")
 	}
-	if _, err := r.client.Delete(ctx, fmt.Sprintf("%s%s/%d", base, endpoint, idRegistro), nil); err != nil {
+	if _, err := clients.Delete(ctx, fmt.Sprintf("%s%s/%d", base, endpoint, idRegistro), nil); err != nil {
 		return fmt.Errorf("write-resolver: eliminación falló: %w", err)
 	}
 	return nil

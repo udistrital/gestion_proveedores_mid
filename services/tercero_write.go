@@ -70,7 +70,6 @@ type TerceroWriteResult struct {
 type TerceroWriteService struct {
 	Config                    config.ServiceConfig
 	Registry                  helper.WriteResolverRegistry
-	Client                    clients.HTTPClient
 	URLs                      config.ServiceURLs
 	TipoContribuyenteNatural  int
 	TipoContribuyenteJuridica int
@@ -82,7 +81,6 @@ type TerceroWriteService struct {
 // NewTerceroWriteService construye el servicio con la configuración del servicio
 // tercero y los catálogos resueltos al arranque.
 func NewTerceroWriteService(
-	client clients.HTTPClient,
 	urls config.ServiceURLs,
 	cfg config.ServiceConfig,
 	tipoContribuyenteNatural int,
@@ -90,12 +88,11 @@ func NewTerceroWriteService(
 	tipoDocumentoNIT int,
 	catalogos CatalogosValidator,
 ) TerceroWriteService {
-	raiz, hijos := NewTerceroWriteResolvers(client, urls)
+	raiz, hijos := NewTerceroWriteResolvers(urls)
 	registry := helper.NewWriteResolverRegistry(raiz, hijos)
 	return TerceroWriteService{
 		Config:                    cfg,
 		Registry:                  registry,
-		Client:                    client,
 		URLs:                      urls,
 		TipoContribuyenteNatural:  tipoContribuyenteNatural,
 		TipoContribuyenteJuridica: tipoContribuyenteJuridica,
@@ -720,7 +717,7 @@ func (s TerceroWriteService) buscarIdentificaciones(
 	u.RawQuery = q.Encode()
 
 	var raw json.RawMessage
-	if _, err := s.Client.Get(ctx, u.String(), &raw); err != nil {
+	if _, err := clients.Get(ctx, u.String(), &raw); err != nil {
 		return nil, err
 	}
 	registros, err := decodeAPIList[map[string]any](bytes.TrimSpace(raw))
@@ -750,7 +747,7 @@ func (s TerceroWriteService) consultarTercero(
 	}
 	destino := fmt.Sprintf("%s%s/%d", base, endpointTercero, terceroID)
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx, destino, &raw)
+	status, err := clients.Get(ctx, destino, &raw)
 	if err != nil {
 		if status == 404 {
 			return nil, ErrTerceroNoEncontrado

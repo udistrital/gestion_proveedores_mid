@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/udistrital/gestion_proveedores_mid/clients"
 	"github.com/udistrital/gestion_proveedores_mid/config"
 	"github.com/udistrital/gestion_proveedores_mid/helper"
 )
@@ -20,22 +19,21 @@ const (
 )
 
 // NewTerceroWriteResolvers construye los resolvers del dominio 1 reutilizando
-// el mismo EntityWriteResolver y el mismo cliente HTTP del motor base.
+// el mismo EntityWriteResolver del motor base.
 //
 // El resolver raíz es Tercero. El único hijo escribible del dominio es
 // DatosIdentificacion, que se resuelve por Numero + TipoDocumentoId.
 func NewTerceroWriteResolvers(
-	client clients.HTTPClient,
 	urls config.ServiceURLs,
 ) (helper.WriteResolver, map[string]helper.WriteResolver) {
 	raiz := NewEntityWriteResolverConFKs(
-		client, urls, "terceros", endpointTercero, nil,
+		urls, "terceros", endpointTercero, nil,
 		[]string{"TipoContribuyenteId"},
 	)
 
 	hijos := map[string]helper.WriteResolver{
 		ServicioDatosIdentificacion: NewEntityWriteResolverConFKs(
-			client, urls, "terceros", endpointDatosIdentificacion,
+			urls, "terceros", endpointDatosIdentificacion,
 			queryPorNumeroYTipoDocumento,
 			[]string{"TipoDocumentoId", "TerceroId"},
 		),

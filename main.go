@@ -14,7 +14,6 @@ import (
 	"github.com/udistrital/utils_oas/v2/security"
 	"github.com/udistrital/utils_oas/v2/xray"
 
-	"github.com/udistrital/gestion_proveedores_mid/clients"
 	"github.com/udistrital/gestion_proveedores_mid/config"
 	"github.com/udistrital/gestion_proveedores_mid/controllers"
 	_ "github.com/udistrital/gestion_proveedores_mid/routers"
@@ -33,7 +32,6 @@ func main() {
 
 	tercerosService := services.TercerosService{
 		BaseURL: urls["terceros"],
-		Client:  clients.HTTPClient{},
 	}
 
 	ids, err := config.CargarIDsCatalogo(context.Background(), config.Valor, tercerosService)
@@ -42,7 +40,6 @@ func main() {
 	}
 
 	catalogos := services.NewCatalogosService(
-		clients.HTTPClient{},
 		urls["terceros"],
 		urls["ubicaciones"],
 	)
@@ -55,12 +52,10 @@ func main() {
 		log.Printf("info_complementaria: no se pudo precargar: %v", err)
 	}
 	parametros := services.NewParametrosService(
-		clients.HTTPClient{},
 		urls["parametros"],
 	)
 
 	terceroWriteService := services.NewTerceroWriteService(
-		clients.HTTPClient{},
 		urls,
 		terceroConfig,
 		ids.TipoContribuyenteNatural.Valor,

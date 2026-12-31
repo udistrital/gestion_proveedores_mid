@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func TestHTTPClientPropagaAuthorizationDesdeContexto(t *testing.T) {
+func TestPropagaAuthorizationDesdeContexto(t *testing.T) {
 	const token = "Bearer token-ficticio-prueba"
 
 	var receivedAuthorization string
@@ -25,11 +25,9 @@ func TestHTTPClientPropagaAuthorizationDesdeContexto(t *testing.T) {
 
 	ctx := context.WithValue(context.Background(), "Authorization", token)
 
-	client := HTTPClient{}
-
 	var response map[string]string
 
-	_, err := client.Get(ctx, server.URL, &response)
+	_, err := Get(ctx, server.URL, &response)
 	if err != nil {
 		t.Fatalf("la petición HTTP falló: %v", err)
 	}
@@ -50,7 +48,6 @@ func TestHTTPClientPropagaAuthorizationDesdeContexto(t *testing.T) {
 func servidorFijo(t *testing.T, status int, cuerpo string) string {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Total-Count", "7")
 		w.WriteHeader(status)
 		_, _ = w.Write([]byte(cuerpo))
 	}))
@@ -58,11 +55,11 @@ func servidorFijo(t *testing.T, status int, cuerpo string) string {
 	return server.URL
 }
 
-func TestHTTPClientRechazoDevuelveHTTPStatusError(t *testing.T) {
+func TestRechazoDevuelveHTTPStatusError(t *testing.T) {
 	for _, status := range []int{400, 404, 409, 500} {
 		url := servidorFijo(t, status, `{"Message":"detalle interno"}`)
 		var respuesta any
-		obtenido, err := HTTPClient{}.Post(context.Background(), url, map[string]int{"Id": 1}, &respuesta)
+		obtenido, err := Post(context.Background(), url, map[string]int{"Id": 1}, &respuesta)
 
 		var statusErr *HTTPStatusError
 		if !errors.As(err, &statusErr) || statusErr.StatusCode != status || obtenido != status {
@@ -71,42 +68,34 @@ func TestHTTPClientRechazoDevuelveHTTPStatusError(t *testing.T) {
 	}
 }
 
-func TestHTTPClientSinContenidoNoEsError(t *testing.T) {
+func TestSinContenidoNoEsError(t *testing.T) {
 	var respuesta any
-	if status, err := (HTTPClient{}).Get(context.Background(), servidorFijo(t, 204, ""), &respuesta); status != 204 || err != nil {
+	if status, err := Get(context.Background(), servidorFijo(t, 204, ""), &respuesta); status != 204 || err != nil {
 		t.Errorf("204: status=%d err=%v", status, err)
 	}
 	for _, cuerpo := range []string{"", "eliminado", `{"Id":1}`} {
-		if status, err := (HTTPClient{}).Delete(context.Background(), servidorFijo(t, 200, cuerpo), nil); status != 200 || err != nil {
+		if status, err := Delete(context.Background(), servidorFijo(t, 200, cuerpo), nil); status != 200 || err != nil {
 			t.Errorf("sin target, cuerpo %q: status=%d err=%v", cuerpo, status, err)
 		}
 	}
 }
 
-func TestHTTPClientRespuestaInvalida(t *testing.T) {
+func TestRespuestaInvalida(t *testing.T) {
 	var respuesta any
-	status, err := HTTPClient{}.Get(context.Background(), servidorFijo(t, 200, "<html>"), &respuesta)
+	status, err := Get(context.Background(), servidorFijo(t, 200, "<html>"), &respuesta)
 	var statusErr *HTTPStatusError
 	if status != 200 || err == nil || errors.As(err, &statusErr) {
 		t.Errorf("status=%d err=%v", status, err)
 	}
 }
 
-func TestHTTPClientGetWithTotalCount(t *testing.T) {
-	var respuesta []any
-	status, total, err := HTTPClient{}.GetWithTotalCount(context.Background(), servidorFijo(t, 200, "[]"), &respuesta)
-	if status != 200 || total != 7 || err != nil {
-		t.Errorf("status=%d total=%d err=%v", status, total, err)
-	}
-}
-
-func TestHTTPClientFalloDeConexionNoExponeURL(t *testing.T) {
+func TestFalloDeConexionNoExponeURL(t *testing.T) {
 	server := httptest.NewServer(http.NotFoundHandler())
 	url := server.URL
 	server.Close()
 
 	var respuesta any
-	status, err := HTTPClient{}.Get(context.Background(), url+"/v1/x?query=Numero:1012345678", &respuesta)
+	status, err := Get(context.Background(), url+"/v1/x?query=Numero:1012345678", &respuesta)
 	if status != 0 || err == nil {
 		t.Fatalf("status=%d err=%v", status, err)
 	}
@@ -115,7 +104,7 @@ func TestHTTPClientFalloDeConexionNoExponeURL(t *testing.T) {
 	}
 }
 
-func TestHTTPClientConservaTimeout(t *testing.T) {
+func TestConservaTimeout(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
@@ -127,7 +116,7 @@ func TestHTTPClientConservaTimeout(t *testing.T) {
 	defer cancel()
 
 	var respuesta any
-	if _, err := (HTTPClient{}).Get(ctx, server.URL, &respuesta); !errors.Is(err, context.DeadlineExceeded) {
+	if _, err := Get(ctx, server.URL, &respuesta); !errors.Is(err, context.DeadlineExceeded) {
 		t.Errorf("se esperaba DeadlineExceeded; se recibió %v", err)
 	}
 }

@@ -6,8 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 func TestParametroPorIDDevuelveCodigoYEstado(t *testing.T) {
@@ -24,7 +22,7 @@ func TestParametroPorIDDevuelveCodigoYEstado(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	servicio := NewParametrosService(clients.HTTPClient{}, srv.URL)
+	servicio := NewParametrosService(srv.URL)
 
 	codigo, existe, err := servicio.ParametroPorID(context.Background(), 7401)
 	if err != nil {

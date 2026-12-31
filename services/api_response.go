@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+
+	"github.com/udistrital/gestion_proveedores_mid/clients"
 )
 
 type apiListEnvelope[T any] struct {
@@ -54,11 +56,9 @@ func decodeAPIList[T any](raw json.RawMessage) ([]T, error) {
 	return resultado.Data, nil
 }
 
-func getAPIList[T any](ctx context.Context, client interface {
-	Get(context.Context, string, any) (int, error)
-}, endpoint string) ([]T, error) {
+func getAPIList[T any](ctx context.Context, endpoint string) ([]T, error) {
 	var raw json.RawMessage
-	if _, err := client.Get(ctx, endpoint, &raw); err != nil {
+	if _, err := clients.Get(ctx, endpoint, &raw); err != nil {
 		return nil, err
 	}
 	return decodeAPIList[T](bytes.TrimSpace(raw))

@@ -49,7 +49,6 @@ type parametroCodigoRespuesta struct {
 // ParametrosService valida parámetros del CRUD de parámetros con caché por Id.
 // Se usa para TipoCanalContactoId y ActividadEconomicaId (CIIU).
 type ParametrosService struct {
-	Client      clients.HTTPClient
 	BaseURL     string
 	cache       *sync.Map
 	tipos       *sync.Map
@@ -60,9 +59,8 @@ type ParametrosService struct {
 }
 
 // NewParametrosService construye el validador de parámetros.
-func NewParametrosService(client clients.HTTPClient, baseURL string) ParametrosService {
+func NewParametrosService(baseURL string) ParametrosService {
 	return ParametrosService{
-		Client:      client,
 		BaseURL:     baseURL,
 		cache:       &sync.Map{},
 		tipos:       &sync.Map{},
@@ -135,7 +133,7 @@ func (s ParametrosService) obtener(
 	}
 
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx, fmt.Sprintf("%s/v1/parametro/%d", base, id), &raw)
+	status, err := clients.Get(ctx, fmt.Sprintf("%s/v1/parametro/%d", base, id), &raw)
 	if err != nil {
 		if status == 404 {
 			entrada := parametroCache{existe: false, expira: s.reloj().Add(s.ttlNegativo)}
@@ -200,7 +198,7 @@ func (s ParametrosService) codigoTipo(ctx context.Context, id int64) (string, er
 		return "", fmt.Errorf("no hay URL base configurada para %q", "tipo_parametro")
 	}
 	var raw json.RawMessage
-	status, err := s.Client.Get(ctx, fmt.Sprintf("%s/v1/tipo_parametro/%d", base, id), &raw)
+	status, err := clients.Get(ctx, fmt.Sprintf("%s/v1/tipo_parametro/%d", base, id), &raw)
 	if err != nil {
 		if status == 404 {
 			s.tipos.Store(clave, tipoParametroCache{expira: s.reloj().Add(s.ttlNegativo)})
@@ -265,7 +263,7 @@ func (s ParametrosService) ResolverParametroPorCodigo(
 		return 0, false, false, err
 	}
 
-	registros, err := getAPIList[parametroCodigoRespuesta](ctx, s.Client, endpoint)
+	registros, err := getAPIList[parametroCodigoRespuesta](ctx, endpoint)
 	if err != nil {
 		return 0, false, false, err
 	}
