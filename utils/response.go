@@ -1,6 +1,5 @@
-// Package utils reúne componentes compartidos por la capa de servicios:
-// el formato de respuesta estándar de la OAS y el cliente HTTP reutilizable
-// para consumir los CRUD externos.
+// Package utils reúne los formatos de respuesta de la OAS y del MID, y las
+// funciones para escribirlos.
 package utils
 
 import (

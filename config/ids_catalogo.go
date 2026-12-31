@@ -16,24 +16,6 @@ const (
 	EnvTipoDocumentoNIT = "MID_TIPO_DOCUMENTO_NIT"
 )
 
-// OrigenID indica de dónde se obtuvo un Id de catálogo.
-type OrigenID string
-
-const (
-	OrigenEntorno  OrigenID = "entorno"
-	OrigenCatalogo OrigenID = "catálogo"
-)
-
-// IDCatalogo es un Id resuelto junto con su origen.
-type IDCatalogo struct {
-	Valor  int
-	Origen OrigenID
-}
-
-func (id IDCatalogo) String() string {
-	return fmt.Sprintf("%d (%s)", id.Valor, id.Origen)
-}
-
 // CatalogoResolver abstrae las consultas de catálogo que usa el arranque. La
 // implementa services.TercerosService.
 type CatalogoResolver interface {
@@ -43,9 +25,9 @@ type CatalogoResolver interface {
 
 // IDsCatalogo agrupa los tres identificadores que el dominio 1 necesita.
 type IDsCatalogo struct {
-	TipoContribuyenteNatural  IDCatalogo
-	TipoContribuyenteJuridica IDCatalogo
-	TipoDocumentoNIT          IDCatalogo
+	TipoContribuyenteNatural  int
+	TipoContribuyenteJuridica int
+	TipoDocumentoNIT          int
 }
 
 // CargarIDsCatalogo resuelve los Id de P_NATURAL, P_JURIDICA y NIT. Si la
@@ -83,10 +65,10 @@ func CargarIDsCatalogo(
 		return IDsCatalogo{}, err
 	}
 
-	if natural.Valor == juridica.Valor {
+	if natural == juridica {
 		return IDsCatalogo{}, fmt.Errorf(
 			"%s y %s no pueden tener el mismo Id (%d)",
-			EnvTipoContribuyenteNatural, EnvTipoContribuyenteJuridica, natural.Valor,
+			EnvTipoContribuyenteNatural, EnvTipoContribuyenteJuridica, natural,
 		)
 	}
 
@@ -102,21 +84,21 @@ func resolverID(
 	variable string,
 	codigo string,
 	porCatalogo func(context.Context, string) (int, error),
-) (IDCatalogo, error) {
+) (int, error) {
 	if valor := Valor(variable); valor != "" {
 		id, err := strconv.Atoi(valor)
 		if err != nil || id <= 0 {
-			return IDCatalogo{}, fmt.Errorf("%s debe ser un entero positivo: %q", variable, valor)
+			return 0, fmt.Errorf("%s debe ser un entero positivo: %q", variable, valor)
 		}
-		return IDCatalogo{Valor: id, Origen: OrigenEntorno}, nil
+		return id, nil
 	}
 
 	id, err := porCatalogo(ctx, codigo)
 	if err != nil {
-		return IDCatalogo{}, fmt.Errorf("resolviendo %s (%s): %w", codigo, variable, err)
+		return 0, fmt.Errorf("resolviendo %s (%s): %w", codigo, variable, err)
 	}
 	if id <= 0 {
-		return IDCatalogo{}, fmt.Errorf("el catálogo %s devolvió un Id inválido: %d", codigo, id)
+		return 0, fmt.Errorf("el catálogo %s devolvió un Id inválido: %d", codigo, id)
 	}
-	return IDCatalogo{Valor: id, Origen: OrigenCatalogo}, nil
+	return id, nil
 }

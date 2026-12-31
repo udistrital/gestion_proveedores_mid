@@ -672,9 +672,8 @@ El MID SHALL usar el estándar de `utils_oas` v2 para el armado de respuestas:
 - `apiStatusLib` para el health check.
 - `security` para headers.
 
-El transporte hacia `terceros_crud` SHALL usar `clients.HTTPClient`, que es el
-cliente del motor base del proyecto. No se usa `utils_oas/v2/request` en este
-dominio.
+El transporte hacia `terceros_crud` SHALL usar las funciones de `clients`, que
+consumen `utils_oas/v2/request`.
 
 `main.go` SHALL registrar:
 
@@ -740,7 +739,7 @@ en lugar de crear una segunda ruta de escritura.
 
 Para este dominio:
 
-- SHALL reutilizar `clients.HTTPClient` para el transporte HTTP.
+- SHALL reutilizar las funciones de `clients` para el transporte HTTP.
 - SHALL reutilizar el cargador de `config` y los YAML de objetos de `terceros`.
 - SHALL reutilizar `helper.Write`, `WriteResolver` y `WriteResolverRegistry`.
 - SHALL reutilizar `services.EntityWriteResolver` para `Tercero` y
@@ -781,7 +780,7 @@ Reglas de implementación:
 #### Scenario: Reutilización del motor base
 
 - **WHEN** se implementa el dominio 1 jurídico
-- **THEN** el servicio usa `clients.HTTPClient`, `config`,
+- **THEN** el servicio usa `clients`, `config`,
   `EntityWriteResolver` y `helper.Write` del proyecto base
 - **AND** no se duplica la lógica de upsert ni de propagación de llaves
 

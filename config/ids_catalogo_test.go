@@ -77,15 +77,10 @@ func TestCargarIDsCatalogoUsaEntornoSinConsultar(t *testing.T) {
 		t.Fatalf("CargarIDsCatalogo no debe fallar: %v", err)
 	}
 
-	if ids.TipoContribuyenteNatural.Valor != 1 ||
-		ids.TipoContribuyenteJuridica.Valor != 2 ||
-		ids.TipoDocumentoNIT.Valor != 7 {
+	if ids.TipoContribuyenteNatural != 1 ||
+		ids.TipoContribuyenteJuridica != 2 ||
+		ids.TipoDocumentoNIT != 7 {
 		t.Fatalf("ids inesperados: %+v", ids)
-	}
-	if ids.TipoContribuyenteNatural.Origen != OrigenEntorno ||
-		ids.TipoContribuyenteJuridica.Origen != OrigenEntorno ||
-		ids.TipoDocumentoNIT.Origen != OrigenEntorno {
-		t.Fatalf("el origen debía ser entorno: %+v", ids)
 	}
 	if resolver.llamadasNatural+resolver.llamadasJuridica+resolver.llamadasNIT != 0 {
 		t.Fatalf("no debía consultar el catálogo: %+v", resolver)
@@ -99,15 +94,10 @@ func TestCargarIDsCatalogoConsultaCuandoFaltaEntorno(t *testing.T) {
 		t.Fatalf("CargarIDsCatalogo no debe fallar: %v", err)
 	}
 
-	if ids.TipoContribuyenteNatural.Valor != 1 ||
-		ids.TipoContribuyenteJuridica.Valor != 2 ||
-		ids.TipoDocumentoNIT.Valor != 7 {
+	if ids.TipoContribuyenteNatural != 1 ||
+		ids.TipoContribuyenteJuridica != 2 ||
+		ids.TipoDocumentoNIT != 7 {
 		t.Fatalf("ids inesperados: %+v", ids)
-	}
-	if ids.TipoContribuyenteNatural.Origen != OrigenCatalogo ||
-		ids.TipoContribuyenteJuridica.Origen != OrigenCatalogo ||
-		ids.TipoDocumentoNIT.Origen != OrigenCatalogo {
-		t.Fatalf("el origen debía ser catálogo: %+v", ids)
 	}
 	if resolver.llamadasNatural != 1 || resolver.llamadasJuridica != 1 || resolver.llamadasNIT != 1 {
 		t.Fatalf("llamadas inesperadas: %+v", resolver)
@@ -124,14 +114,10 @@ func TestCargarIDsCatalogoMezclaEntornoYCatalogo(t *testing.T) {
 		t.Fatalf("CargarIDsCatalogo no debe fallar: %v", err)
 	}
 
-	if ids.TipoContribuyenteNatural.Origen != OrigenEntorno {
-		t.Errorf("P_NATURAL debía venir del entorno")
-	}
-	if ids.TipoContribuyenteJuridica.Origen != OrigenCatalogo {
-		t.Errorf("P_JURIDICA debía venir del catálogo")
-	}
-	if ids.TipoDocumentoNIT.Origen != OrigenCatalogo {
-		t.Errorf("NIT debía venir del catálogo")
+	if ids.TipoContribuyenteNatural != 1 ||
+		ids.TipoContribuyenteJuridica != 2 ||
+		ids.TipoDocumentoNIT != 7 {
+		t.Fatalf("ids inesperados: %+v", ids)
 	}
 	if resolver.llamadasNatural != 0 || resolver.llamadasJuridica != 1 || resolver.llamadasNIT != 1 {
 		t.Fatalf("llamadas inesperadas: %+v", resolver)

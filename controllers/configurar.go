@@ -53,9 +53,9 @@ func Configurar(ctx context.Context) error {
 	terceroWriteService := services.NewTerceroWriteService(
 		urls,
 		terceroConfig,
-		ids.TipoContribuyenteNatural.Valor,
-		ids.TipoContribuyenteJuridica.Valor,
-		ids.TipoDocumentoNIT.Valor,
+		ids.TipoContribuyenteNatural,
+		ids.TipoContribuyenteJuridica,
+		ids.TipoDocumentoNIT,
 		catalogos,
 	)
 	ConfigurarTerceroWriteService(terceroWriteService)
@@ -73,8 +73,8 @@ func Configurar(ctx context.Context) error {
 			GrupoProveedorJuridico:       codigos.GrupoProveedorJuridico,
 			TipoProveedorNatural:         codigos.TipoProveedorNatural,
 			TipoProveedorJuridico:        codigos.TipoProveedorJuridico,
-			TipoContribuyenteNatural:     ids.TipoContribuyenteNatural.Valor,
-			TipoContribuyenteJuridica:    ids.TipoContribuyenteJuridica.Valor,
+			TipoContribuyenteNatural:     ids.TipoContribuyenteNatural,
+			TipoContribuyenteJuridica:    ids.TipoContribuyenteJuridica,
 		},
 	)
 	ConfigurarCuentaBancariaWriter(cuentaBancaria)
@@ -92,7 +92,7 @@ func Configurar(ctx context.Context) error {
 	caracterizacionNatural := services.NewCaracterizacionNaturalService(
 		catalogos,
 		parametros,
-		ids.TipoContribuyenteNatural.Valor,
+		ids.TipoContribuyenteNatural,
 		codigos.TipoProveedorNatural,
 		codigos.TipoParametroCIIU,
 		codigos.TipoParametroCanalContacto,
@@ -103,8 +103,8 @@ func Configurar(ctx context.Context) error {
 		catalogos,
 		catalogos,
 		parametros,
-		ids.TipoContribuyenteJuridica.Valor,
-		ids.TipoContribuyenteNatural.Valor,
+		ids.TipoContribuyenteJuridica,
+		ids.TipoContribuyenteNatural,
 		codigos.TipoProveedorJuridico,
 		codigos.TipoProveedorNatural,
 		codigos.TipoParametroCIIU,
