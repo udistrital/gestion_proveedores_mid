@@ -43,6 +43,7 @@ var gruposOpcionInfoComplementaria = map[string]string{
 	"Grupo_6":            "GENERO",
 	"IDENTIDAD_GENERO":   "SE_RECONOCE_COMO",
 	"ORIENTACION_SEXUAL": "ORIENTACION_SEXUAL",
+	"RANGO_EDAD":         "RANGO_EDAD",
 }
 
 func esGrupoOpcionInfoComplementaria(codigoGrupo string) bool {
@@ -789,13 +790,6 @@ func (s CaracterizacionNaturalService) prepararInfoComplementaria(
 	if !detalle.Activo {
 		return planInfoComplementaria{}, errorCaracterizacion(400,
 			fmt.Sprintf("InfoComplementariaTercero[%d].CodigoInfoComplementaria %q no existe o está inactivo", indice, detalle.Codigo), nil)
-	}
-	if strings.EqualFold(strings.TrimSpace(detalle.CodigoGrupo), "RANGO_EDAD") {
-		idSeleccionado, ok := datoEntero(dato)
-		if !ok || idSeleccionado <= 0 || idSeleccionado != detalle.Id {
-			return planInfoComplementaria{}, errorCaracterizacion(400,
-				fmt.Sprintf("InfoComplementariaTercero[%d].Dato para RANGO_EDAD debe ser el Id numérico de la opción seleccionada", indice), nil)
-		}
 	}
 	if err := s.validarDatoPorCodigo(ctx, detalle.Codigo, dato, indice); err != nil {
 		return planInfoComplementaria{}, err

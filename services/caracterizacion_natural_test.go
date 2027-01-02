@@ -821,6 +821,66 @@ func TestCaracterizacionNaturalReemplazaOpcion(t *testing.T) {
 	}
 }
 
+func TestCaracterizacionNaturalReemplazaRangoEdadSinDato(t *testing.T) {
+	fake := nuevoFakeCaracterizacion()
+	fake.terceros[101] = map[string]any{
+		"Id": 101, "Activo": true,
+		"TipoContribuyenteId": map[string]any{"Id": 1},
+	}
+	fake.proveedores[77] = map[string]any{
+		"Id": 77, "TerceroId": 101, "TipoProveedor": 1, "Activo": true,
+	}
+	fake.info[200] = map[string]any{
+		"Id": 200, "TerceroId": map[string]any{"Id": 101},
+		"InfoComplementariaId": map[string]any{
+			"Id": 29, "CodigoAbreviacion": "RANGO_18_25",
+			"GrupoInfoComplementariaId": map[string]any{"CodigoAbreviacion": "RANGO_EDAD"},
+		},
+		"Dato": `""`, "Activo": true,
+	}
+	fake.info[201] = map[string]any{
+		"Id": 201, "TerceroId": map[string]any{"Id": 101},
+		"InfoComplementariaId": map[string]any{
+			"Id": 30, "CodigoAbreviacion": "RANGO_26_35",
+			"GrupoInfoComplementariaId": map[string]any{"CodigoAbreviacion": "RANGO_EDAD"},
+		},
+		"Dato": `""`, "Activo": false,
+	}
+	catalogos := &catalogosCaracterizacionFake{
+		codigos: map[string]int64{"RANGO_18_25": 29, "RANGO_26_35": 30},
+		grupos:  map[int64]string{29: "RANGO_EDAD", 30: "RANGO_EDAD"},
+	}
+	servicio := servicioCaracterizacionPrueba(t, fake, catalogos, nil)
+
+	resultado, err := servicio.Registrar(
+		context.Background(),
+		models.RegistroCaracterizacionNatural{
+			InfoComplementariaTercero: []models.InfoComplementariaTerceroInput{
+				{
+					CodigoInfoComplementaria:      ptrString("RANGO_26_35"),
+					CodigoGrupoInfoComplementaria: ptrString("RANGO_EDAD"),
+				},
+			},
+		},
+		101, "update",
+	)
+	if err != nil {
+		t.Fatalf("Registrar no debe fallar sin Dato: %v", err)
+	}
+	if resultado.Parcial {
+		t.Fatalf("no se esperaba parcial: %+v", resultado.Avisos)
+	}
+	if fake.info[200]["Activo"] != false {
+		t.Fatalf("el rango anterior debía quedar inactivo: %+v", fake.info[200])
+	}
+	if fake.info[201]["Activo"] != true {
+		t.Fatalf("el rango nuevo debía quedar activo: %+v", fake.info[201])
+	}
+	if fake.info[201]["Dato"] != `""` {
+		t.Fatalf("el rango debe guardar Dato vacío: %+v", fake.info[201])
+	}
+}
+
 func TestCaracterizacionNaturalRechazaProveedorInactivo(t *testing.T) {
 	fake := nuevoFakeCaracterizacion()
 	fake.terceros[101] = map[string]any{

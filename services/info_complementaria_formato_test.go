@@ -29,6 +29,7 @@ func TestValorPersistidoInfoComplementaria(t *testing.T) {
 		{"calidad gran contribuyente", "CALIDAD_GRAN_CONTRIB", "PROVEEDOR_JURIDICO", "NO", map[string]any{"dato": "NO"}},
 		{"cargo representante", "CARGO_REPRESENTANTE", "PROVEEDOR_JURIDICO", 24, map[string]any{"dato": 24}},
 		{"opcion", "MASCULINO", "Grupo_6", "", ""},
+		{"rango edad", "RANGO_18_25", "RANGO_EDAD", "", ""},
 	}
 
 	for _, caso := range casos {
@@ -59,6 +60,7 @@ func TestValorLogicoInfoComplementaria(t *testing.T) {
 		{"eps", "EPS", "V", map[string]any{"dato": float64(429)}, float64(429)},
 		{"autorizacion giro", "AUTORIZACION_GIRO", "PROVEEDOR_NATURAL", map[string]any{"dato": true}, true},
 		{"opcion", "MASCULINO", "Grupo_6", "", ""},
+		{"rango edad", "RANGO_18_25", "RANGO_EDAD", "", ""},
 		{"direccion antigua", "DIRECCIÓN", "Grupo_10", map[string]any{"address": "Cl 24F 101B 15"}, map[string]any{"address": "Cl 24F 101B 15"}},
 	}
 
